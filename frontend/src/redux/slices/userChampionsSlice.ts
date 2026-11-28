@@ -4,6 +4,7 @@ import {
   createSelector,
 } from "@reduxjs/toolkit";
 import { confirmPurchase } from "./purchaseSlice";
+import { hydrateGuestSnapshot, syncSession } from "@/redux/slices/authSlice";
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 import { RootState } from '../store'
 
@@ -76,6 +77,16 @@ const userChampionsSlice = createSlice({
         state.loading = false;
         state.champions.push(action.payload);
       })*/
+      .addCase(hydrateGuestSnapshot, (state, action) => {
+        state.loading = false;
+        state.champions = action.payload.champions;
+      })
+      .addCase(syncSession.fulfilled, (state, action) => {
+        const champions = (action.payload.user as { champions?: { id: string }[] }).champions;
+        if (!Array.isArray(champions)) return;
+        state.loading = false;
+        state.champions = champions;
+      })
       .addCase(confirmPurchase.fulfilled, (state, action) => {
         const { newInventoryItem, type } = action.payload;
         if (type === "champion") {

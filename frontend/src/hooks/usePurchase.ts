@@ -6,6 +6,7 @@ import { useAppDispatch, useAppSelector } from '@/hooks/hooks'
 export function usePurchase() {
   const dispatch = useAppDispatch();
   const purchase = useAppSelector(selectPurchaseData);
+  const offline = useAppSelector((state) => state.auth.offline);
   const wallet = useAppSelector(
     (state) => ({
       RP: state.user.RP,
@@ -29,7 +30,10 @@ export function usePurchase() {
   return {
     ...purchase,
     wallet,
-    openPurchaseModal: (payload: OpenPurchaseModalPayload) => dispatch(openPurchaseModal(payload)),
+    openPurchaseModal: (payload: OpenPurchaseModalPayload) => {
+      if (offline) return;
+      dispatch(openPurchaseModal(payload));
+    },
     closeModal: () => dispatch(closeModal()),
     confirmPurchase: (payload: { coin: Coin, price: number }) => dispatch(confirmPurchase(payload)),
   };

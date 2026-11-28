@@ -94,7 +94,7 @@ export default function ProfileIdentityModal({ open, onClose }: ProfileIdentityM
     border: "",
   });
   const iconsQuery = useProfileIcons(locale, open);
-  const bordersQuery = useProfileBorders(locale, open && tab === "borders");
+  const bordersQuery = useProfileBorders(locale, open);
   const titlesQuery = useProfileTitles(locale, open && tab === "titles");
   const bannersQuery = useProfileBanners(locale, open && (tab === "banners" || Boolean(profileBanner || draft.banner)));
 
@@ -180,7 +180,7 @@ export default function ProfileIdentityModal({ open, onClose }: ProfileIdentityM
             backgroundImage: `url("${bannerSrc}")`,
           } : undefined}
         >
-          <div className="identity-preview-portrait">
+          <div className={borderSrc ? "identity-preview-portrait has-border" : "identity-preview-portrait"}>
             <img
               className="identity-preview-icon"
               src={`${RESOURCES_URL}/profileicon/${draft.icon || profileIcon || 5}.png`}

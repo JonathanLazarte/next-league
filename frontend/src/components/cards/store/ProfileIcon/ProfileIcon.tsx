@@ -34,15 +34,15 @@ const ProfileIconCard = ({ item, owned = false }: { item: StoreProfileIcon; owne
       className={`store-card is-icon ${owned ? "owned" : ""}`}
       onClick={handleClick}
     >
-      <img
-        className="store-card-media store-card-portrait"
-        src={`${RESOURCES_URL}/profileicon/${item.id}.png`}
-        alt=""
-        draggable={false}
-        loading="lazy"
-        decoding="async"
-      />
       <div className="product-info">
+        <img
+          className="store-card-media store-card-portrait"
+          src={`${RESOURCES_URL}/profileicon/${item.id}.png`}
+          alt=""
+          draggable={false}
+          loading="lazy"
+          decoding="async"
+        />
         <h4 className="card-name">{item.title}</h4>
         {!owned ? (
           <div className="price">

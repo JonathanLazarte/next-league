@@ -4,6 +4,7 @@ import "./FindMatch.css";
 import { useState, useEffect } from "react";
 import { useRouter } from "@/hooks/useRouter";
 import { useMatchmaking } from "@/hooks/useMatchmaking";
+import { useAppSelector } from "@/hooks/hooks";
 import { useSound } from "@/hooks/useSound";
 import { useI18n } from "@/hooks/useI18n";
 import { QueueStatus } from '@/types/ui'
@@ -19,6 +20,7 @@ export default function FindMatchButton({
   queueStatus
 }: FindMatchButtonProps) {
   const { findMatch, quitParty, cancelFindMatch } = useMatchmaking()
+  const offline = useAppSelector((state) => state.auth.offline)
   const { push } = useRouter()
   const inQueue = queueStatus !== 'idle'
   const { t } = useI18n();
@@ -34,9 +36,13 @@ export default function FindMatchButton({
   const [buttonState, setButtonState] = useState('idle')
 
   useEffect(() => {
+    if (offline) {
+      setButtonState("disabled")
+      return
+    }
     if (queueStatus === "idle" && buttonState !== "idle") { setButtonState("idle") }
     if(queueStatus === "searching" && buttonState !== "searching") { setButtonState("disabled") }
-  }, [ queueStatus ])
+  }, [queueStatus, offline])
 
   const handleCancel = () => {
     playQuitClick();
@@ -51,6 +57,7 @@ export default function FindMatchButton({
 
   // Acción principal del botón
   const handleClick = () => {
+    if (offline) return;
     playClick();
     findMatch({ partyId });
   };
@@ -87,7 +94,7 @@ export default function FindMatchButton({
       </div>
       <div className="find-match-button-text">{displayText}</div>
       {/* Botón principal */}
-      <div className="find-match-button" onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave} onClick={handleClick}>
+      <div className="find-match-button" onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave} onClick={handleClick} aria-disabled={offline} style={offline ? { cursor: "default" } : undefined}>
         <img
           src='/find-match-button/button-find-match.png'
           className="find-match-button-image"

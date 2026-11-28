@@ -5,14 +5,17 @@ import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
 import store from "@/redux/store";
 import { useRouter, usePathname } from "next/navigation";
-import { verifyToken } from "@/redux/slices/authSlice";
+import { hydrateGuestSnapshot, logout, syncSession, verifyToken } from "@/redux/slices/authSlice";
 import { setLanguage } from "@/redux/slices/settingsSlice";
 import { useAppSelector, useAppDispatch } from '@/hooks/hooks'
 import { LOCALE_STORAGE_KEY } from "@/hooks/useI18n";
+import { GUEST_ID, isServerDownMessage, readGuestSnapshot } from "@/data/guestSnapshot";
+import { useBackendStatus } from "@/hooks/useBackendStatus";
 
 
 export const AuthProvider = ({ children }: { children: React.ReactElement}) => {
-  const { isAuthenticated, loading } = useAppSelector((state) => state.auth);
+  const { isAuthenticated, loading, offline } = useAppSelector((state) => state.auth);
+  const { isOnline } = useBackendStatus(offline);
   const dispatch = useAppDispatch();
   const router = useRouter();
   const pathname = usePathname();
@@ -28,11 +31,12 @@ export const AuthProvider = ({ children }: { children: React.ReactElement}) => {
         return;
       }
 
-      if (token) {
-        await dispatch(verifyToken(token));
-      } else if (!explicitLogout) {
-        // Invitado
-        await dispatch(verifyToken("8bd66836-d9d6-4c42-9e24-fda3d2e3a10d"));
+      const tokenToCheck = token || (!explicitLogout ? GUEST_ID : null);
+      if (tokenToCheck) {
+        const result = await dispatch(verifyToken(tokenToCheck));
+        if (verifyToken.rejected.match(result) && !explicitLogout && isServerDownMessage(result.payload)) {
+          dispatch(hydrateGuestSnapshot(readGuestSnapshot()));
+        }
       }
 
       setIsInitialized(true);
@@ -45,6 +49,32 @@ export const AuthProvider = ({ children }: { children: React.ReactElement}) => {
 
     initAuth();
   }, [dispatch, isAuthenticated]);
+
+  useEffect(() => {
+    if (!offline) return;
+    let cancelled = false;
+    let running = false;
+
+    const attempt = async () => {
+      if (cancelled || running || !isOnline) return;
+      running = true;
+      const token = localStorage.getItem("token") || GUEST_ID;
+      const result = await dispatch(syncSession(token));
+      running = false;
+      if (cancelled) return;
+      if (syncSession.rejected.match(result) && result.payload === "unauthorized") {
+        localStorage.removeItem("token");
+        dispatch(logout());
+      }
+    };
+
+    attempt();
+    const id = window.setInterval(attempt, 4000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(id);
+    };
+  }, [offline, isOnline, dispatch]);
 
   useEffect(() => {
     if (!isInitialized || loading) return;

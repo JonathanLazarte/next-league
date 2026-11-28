@@ -9,7 +9,7 @@ import { UserCredentials } from "@/types/user";
 export function useAuth() {
   const router = useRouter();
   const dispatch = useAppDispatch();
-  const { isAuthenticated, token, loading, error } = useAppSelector(
+  const { isAuthenticated, token, loading, error, offline } = useAppSelector(
     (state) => state.auth,
   );
 
@@ -30,6 +30,7 @@ export function useAuth() {
     token,
     loading,
     error,
+    offline,
     logout: handleLogout,
     clearError: clearAuthError,
     login: handleLogin,

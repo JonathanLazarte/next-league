@@ -1,5 +1,6 @@
 import { User, UserCredentials } from "@/types/user";
-import { createSlice, createAsyncThunk, type PayloadAction } from "@reduxjs/toolkit";
+import { createSlice, createAsyncThunk, createAction, type PayloadAction } from "@reduxjs/toolkit";
+import { GUEST_ID, rememberGuestAccount, type GuestSnapshot } from "@/data/guestSnapshot";
 
 // Async thunk para login
 export const loginUser = createAsyncThunk<
@@ -126,6 +127,7 @@ export const verifyToken = createAsyncThunk<
           body: JSON.stringify({
             token: token,
           }),
+          signal: AbortSignal.timeout(6000),
         },
       );
 
@@ -139,10 +141,15 @@ export const verifyToken = createAsyncThunk<
       if (!response.ok) {
         if (response.status === 401 || response.status === 403) {
           localStorage.removeItem("token");
+          return rejectWithValue(data.message || data.error || "Token verification failed");
         }
-        return rejectWithValue(data.message || "Token verification failed");
+        if ([502, 503, 504].includes(response.status)) {
+          return rejectWithValue("Servidor desplegándose");
+        }
+        return rejectWithValue(data.message || data.error || "Token verification failed");
       }
 
+      rememberGuestAccount(data.user, data.token);
       return data as { token: string; user: User };
     } catch (error) {
       // IMPORTANTE: NO borrar token de localStorage si fue fallo de red/despliegue
@@ -151,10 +158,41 @@ export const verifyToken = createAsyncThunk<
   },
 );
 
+export const syncSession = createAsyncThunk<
+  { token: string; user: User },
+  string,
+  { rejectValue: string }
+>(
+  "auth/syncSession",
+  async (token, { rejectWithValue }) => {
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/v1/auth/verify`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token }),
+          signal: AbortSignal.timeout(6000),
+        },
+      );
+      if (response.status === 401 || response.status === 403) return rejectWithValue("unauthorized");
+      if (!response.ok) return rejectWithValue("down");
+      const data = await response.json();
+      rememberGuestAccount(data.user, data.token);
+      return data as { token: string; user: User };
+    } catch (error) {
+      return rejectWithValue(String(error));
+    }
+  },
+);
+
+export const hydrateGuestSnapshot = createAction<GuestSnapshot>("auth/hydrateGuestSnapshot");
+
 interface AuthState {
   isAuthenticated: boolean;
   token: null | string;
   loading: boolean;
+  offline: boolean;
   error: null | string | undefined;
 }
 
@@ -162,6 +200,7 @@ const initialState: AuthState = {
   isAuthenticated: false,
   token: null,
   loading: false,
+  offline: false,
   error: null,
 };
 
@@ -172,6 +211,7 @@ const authSlice = createSlice({
     logout: (state) => {
       state.isAuthenticated = false;
       state.token = null;
+      state.offline = false;
       state.error = null;
     },
     clearError: (state) => {
@@ -200,6 +240,7 @@ const authSlice = createSlice({
       .addCase(loginUser.fulfilled, (state, action) => {
         state.loading = false;
         state.isAuthenticated = true;
+        state.offline = false;
         state.token = action.payload.token;
         state.error = null;
       })
@@ -229,6 +270,7 @@ const authSlice = createSlice({
       .addCase(verifyToken.fulfilled, (state, action: PayloadAction<{ user: User; token: string }>) => {
         state.loading = false;
         state.isAuthenticated = true;
+        state.offline = false;
         state.token = action.payload.token;
         state.error = null;
       })
@@ -237,6 +279,19 @@ const authSlice = createSlice({
         state.isAuthenticated = false;
         state.token = null;
         state.error = action.payload;
+      })
+      .addCase(syncSession.fulfilled, (state, action) => {
+        state.isAuthenticated = true;
+        state.offline = false;
+        state.token = action.payload.token;
+        state.error = null;
+      })
+      .addCase(hydrateGuestSnapshot, (state, action) => {
+        state.isAuthenticated = true;
+        state.offline = true;
+        state.loading = false;
+        state.token = action.payload.user.id || GUEST_ID;
+        state.error = null;
       });
   },
 });

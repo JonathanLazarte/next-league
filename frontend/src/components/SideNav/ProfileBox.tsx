@@ -15,6 +15,7 @@ import { useMatchmaking } from "@/hooks/useMatchmaking";
 import { useTooltip } from "@/hooks/useTooltip";
 import useHoverIntent from "@/hooks/useHoverIntent";
 import ProfileIdentityModal from "@/components/ProfileIdentityModal/ProfileIdentityModal";
+import "./ProfileBox.css";
 import type { ConnectedUser } from "@/types/user";
 
 interface ProfileBoxProps {
@@ -196,9 +197,11 @@ const ProfileBox = ({ updateSideNav, userState }: ProfileBoxProps) => {
               onClick={toggleState}
             >
               <div className="status-icon"></div>
-              {queueStatus === "idle"
-                ? `${queue !== null ? "1/5 " : ""}${ queue !== null ? userQueueLabel(queue) : userStateLabel[userState as keyof typeof userStateLabel]}`
-                : t("play.categories.inQueue")}
+              <div>
+                {queueStatus === "idle"
+                  ? `${queue !== null ? "1/5 " : ""}${ queue !== null ? userQueueLabel(queue) : userStateLabel[userState as keyof typeof userStateLabel]}`
+                  : t("play.categories.inQueue")}
+              </div>
             </div>
           </>
         )}

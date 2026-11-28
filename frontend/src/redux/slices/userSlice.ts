@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction, createSelector, createAsyncThunk } from "@reduxjs/toolkit";
-import { loginUser, registerUser, verifyToken } from "@/redux/slices/authSlice";
+import { hydrateGuestSnapshot, loginUser, registerUser, syncSession, verifyToken } from "@/redux/slices/authSlice";
 import { confirmPurchase } from '@/redux/slices/purchaseSlice'
 import { RootState } from '@/redux/store'
 import type { User, DatabaseUser } from "@/types/user";
@@ -107,8 +107,9 @@ export const saveIdentity = createAsyncThunk<
   { rejectValue: string }
 >(
   "user/saveIdentity",
-  async ({ userId, ...identity }, { rejectWithValue }) => {
-    if (!userId || userId === "guest-token" || userId === "guest-offline") {
+  async ({ userId, ...identity }, { rejectWithValue, getState }) => {
+    const offline = (getState() as RootState).auth.offline;
+    if (offline || !userId || userId === "guest-token" || userId === "guest-offline") {
       return identity;
     }
     try {
@@ -124,6 +125,26 @@ export const saveIdentity = createAsyncThunk<
     }
   },
 );
+
+const applyAccount = (state: UserState, user: User) => {
+  state.userName = user.userName;
+  state.id = user.id;
+  state.alias = user.alias || user.userName;
+  state.tag = user.tag;
+  state.title = user.title;
+  state.level = user.level;
+  state.EXP = user.EXP;
+  state.BE = user.BE;
+  state.RP = user.RP;
+  state.profile_icon = user.profile_icon;
+  state.profile_background = user.profile_background;
+  state.profile_banner = user.profile_banner ?? "";
+  state.profile_border = user.profile_border ?? "";
+  state.profile_title = user.profile_title ?? "";
+  state.rank = user.rank;
+  state.token = user.token || user.id;
+  state.loading = false;
+};
 
 const applyIdentity = (state: UserState, identity: ProfileIdentity) => {
   state.profile_icon = identity.profile_icon;
@@ -196,23 +217,13 @@ const userSlice = createSlice({
         updateUserFields(state, action)
       })
       .addCase(verifyToken.fulfilled, (state, action: PayloadAction<{ token: string, user: User }>) => {
-        const { user } = action.payload
-        state.userName = user.userName;
-        state.id = user.id;
-        state.alias = user.userName;
-        state.tag = user.tag;
-        state.title = user.title;
-        state.level = user.level;
-        state.EXP = user.EXP;
-        state.BE = user.BE;
-        state.RP = user.RP;
-        state.profile_icon = user.profile_icon;
-        state.profile_background = user.profile_background;
-        state.profile_banner = user.profile_banner ?? "";
-        state.profile_border = user.profile_border ?? "";
-        state.profile_title = user.profile_title ?? "";
-        state.rank = user.rank;
-
+        applyAccount(state, action.payload.user);
+      })
+      .addCase(syncSession.fulfilled, (state, action) => {
+        applyAccount(state, action.payload.user);
+      })
+      .addCase(hydrateGuestSnapshot, (state, action) => {
+        applyAccount(state, action.payload.user);
       })
       .addCase(confirmPurchase.fulfilled, (state, action: PayloadAction<PurchasePayload>) => {
         const { coin, price } = action.payload

@@ -78,6 +78,7 @@ export const confirmPurchase = createAsyncThunk<
   async ({ coin, price }, { getState, rejectWithValue }) => {
     const token = localStorage.getItem("token");
     const state = getState() as RootState;
+    if (state.auth.offline) return rejectWithValue("offline");
     const { itemToBuy } = state.purchase;
 
     if (!itemToBuy) return rejectWithValue("Ítem no encontrado");

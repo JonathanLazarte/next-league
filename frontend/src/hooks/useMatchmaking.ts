@@ -6,10 +6,11 @@ import type { Queue, QueueStatus } from '@/types/ui'
 export function useMatchmaking() {
   const dispatch = useAppDispatch();
   const matchmaking = useAppSelector((state) => state.matchmaking);
+  const offline = useAppSelector((state) => state.auth.offline);
   const socket = useSocketContext()
 
   const createParty = ({ queue }: {queue: Queue}) => {
-    if (!socket) return;
+    if (offline || !socket) return;
     socket.emit("party:create", { queue })
   }
 
@@ -20,7 +21,7 @@ export function useMatchmaking() {
   }
 
   const findMatch = ({ partyId }: { partyId: string }) => {
-    if(!socket) return
+    if (offline || !socket) return
     socket.emit('queue:start', { partyId })
   }
 

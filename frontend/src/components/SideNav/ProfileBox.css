@@ -1,0 +1,196 @@
+.user-info {
+    display: flex;
+    height: calc(var(--dashboard-header-height) - 2px);
+    padding-left: 0.5rem;
+    border-bottom: 1px solid rgba(150, 150, 150, 0.4);
+    text-align: left;
+    justify-content: flex-start;
+    align-items: flex-start;
+    line-height: 1.3;
+}
+
+.right-nav-username {
+    font-size: 1.85rem;
+    font-family: Bold;
+    color: var(--gold-one);
+    letter-spacing: 0.1rem;
+    margin-bottom: 0.2rem;
+    margin-top: 0.5rem;
+}
+
+.user-icon-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 8.5rem;
+    height: 100%;
+    margin-right: 1rem;
+    margin-left: 0.5rem;
+    cursor: pointer;
+    position: relative;
+}
+
+.user-icon-wrapper:active .profile_icon_image {
+    opacity: 0.5;
+}
+
+@property --hextech-metal-start {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #ff0000;
+}
+
+@property --hextech-metal-end {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #0000ff;
+}
+
+.user-icon-border-svg {
+    top: 0;
+    left: 0;
+    display: block;
+    width: 8.1rem;
+    fill: #1e2328;
+    --hextech-metal-start: var(--gold-two);
+    --hextech-metal-end: var(--gold-five);
+    transition: --hextech-metal-end 0.2s, --hextech-metal-start 0.2s;
+    position: relative;
+}
+
+.user-icon-border-svg:hover {
+    --hextech-metal-start: var(--gold-one);
+    --hextech-metal-end: var(--gold-four);
+}
+
+.user-icon-border-svg .cls-1 {
+    fill: url('#profile-icon-pattern');
+    stroke: var(--gold-one);
+    stroke-width: 2px;
+}
+
+.user-icon-border-svg .cls-2,
+.user-icon-border-svg .cls-3,
+.user-icon-border-svg .cls-4 {
+    fill: url('#hextech-metal-gradient');
+}
+
+.user-icon-frame {
+    position: relative;
+    width: 8.1rem;
+}
+
+.user-level {
+    position: absolute;
+    left: 50.45%;
+    top: 87.23%;
+    z-index: 1;
+    transform: translate(-50%, -50%);
+    color: #9f9a8b;
+    font-family: "Bold";
+    font-size: 1.5rem;
+    line-height: 1;
+    pointer-events: none;
+}
+
+.user-state {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    padding-right: 1.5rem;
+    overflow: hidden;
+    height: 100%;
+    justify-content: center;
+    position: relative;
+}
+
+.user-options {
+    height: 2rem;
+    font-size: 1.8rem;
+    display: flex;
+    justify-content: flex-end;
+    gap: 2.5rem;
+    align-items: flex-end;
+    padding-left: 3rem;
+    color: #a09b8c;
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding-right: 1.5rem;
+    margin-top: 0.6rem;
+}
+
+.accountOptionIcon {
+    cursor: pointer;
+}
+
+.accountOptionIcon:hover {
+    color: var(--gold-one);
+}
+
+.user-status {
+    display: flex;
+    flex-direction: row;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #00a03f;
+    align-items: last baseline;
+    font-family: "Spiegel-Regular";
+    cursor: pointer;
+    font-size: 1.5rem;
+    max-width: 10rem;
+}
+
+.status-icon {
+    width: 1rem;
+    aspect-ratio: 1/1;
+    background-color: #1e8159;
+    border: 2px solid #36d786;
+    border-radius: 10px;
+    margin-right: 0.6rem;
+}
+
+.user-status.active-queue {
+    color: #0ac4df;
+}
+
+.user-status.active-queue .status-icon {
+    background-color: #025579;
+    border-color: #0ac4df;
+}
+
+.user-status.offline {
+    color: #a09b8c;
+}
+
+.user-status.offline .status-icon {
+    background-color: #400a12;
+    border-color: #be1e37;
+}
+
+.showPerfilSpan {
+    color: var(--color-primary);
+    margin-left: -10rem;
+    transition: margin 0.2s;
+    visibility: hidden;
+    z-index: -1;
+    font-size: 1.5rem;
+    font-family: Spiegel-Regular;
+    transition-delay: 0.1s;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: row;
+    gap: 3px;
+}
+
+.showPerfilSpan svg {
+    width: 1.5rem;
+}
+
+@media (max-width: 767px) {
+    .user-info {
+        height: calc(var(--dashboard-header-height-mobile) - 2px);
+    }
+}

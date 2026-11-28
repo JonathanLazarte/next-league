@@ -153,12 +153,8 @@
     letter-spacing: 1px;
 }
 
-.store-card.is-icon {
-    justify-content: space-between;
-    padding: 8% 7% 6%;
-}
-
 .store-card.is-icon .store-card-portrait {
+    flex-shrink: 0;
     width: 62%;
     aspect-ratio: 1;
     object-fit: cover;
@@ -166,15 +162,16 @@
 }
 
 .store-card.is-icon .product-info {
-    position: relative;
-    height: auto;
-    padding: 0;
+    justify-content: flex-start;
+    padding: 8% 7% 6%;
     background: none;
 }
 
 .store-card.is-icon .card-name {
     display: -webkit-box;
+    width: 100%;
     min-height: 2.3em;
+    margin-top: auto;
     overflow: hidden;
     font-size: 7.2cqw;
     line-height: 1.15;

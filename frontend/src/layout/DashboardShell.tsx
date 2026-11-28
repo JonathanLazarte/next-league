@@ -35,11 +35,11 @@ import { useMatchmakingSocket } from "@/socket/useMatchmakingSocket";
 
 
 export default function ProvidersWrapper({ children }: { children: ReactElement}) {
-  const { token, loading: authLoading, isAuthenticated } = useAuth();
+  const { token, loading: authLoading, isAuthenticated, offline } = useAuth();
   const { user } = useUser();
   const { itemToBuy } = usePurchase();
   const { isNavigating } = useUserInterface();
-  const socket = useSocket(token);
+  const socket = useSocket(offline ? null : token);
   const showLoading = useLoadingDelay(isNavigating, { delay: 100 })
   const isReady = !user.alias || authLoading || !isAuthenticated
 

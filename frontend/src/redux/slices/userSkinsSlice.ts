@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
 import { createSelector } from "reselect";
 import { confirmPurchase } from "@/redux/slices/purchaseSlice";
+import { hydrateGuestSnapshot, syncSession } from "@/redux/slices/authSlice";
 import type { UserSkin } from "@/types/user"
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -64,6 +65,16 @@ const userSkinsSlice = createSlice({
       .addCase(getUserSkins.rejected, (state, action: PayloadAction<unknown>) => {
         state.loading = false;
         state.error = action.payload || "Something went wrong";
+      })
+      .addCase(hydrateGuestSnapshot, (state, action) => {
+        state.loading = false;
+        state.skins = action.payload.skins;
+      })
+      .addCase(syncSession.fulfilled, (state, action) => {
+        const skins = (action.payload.user as { skins?: UserSkin[] }).skins;
+        if (!Array.isArray(skins)) return;
+        state.loading = false;
+        state.skins = skins;
       })
       .addCase(confirmPurchase.fulfilled, (state, action) => {
         const { newInventoryItem, type } = action.payload;

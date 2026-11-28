@@ -15,7 +15,7 @@ export default memo(function PvpRoom({ comeback }: { comeback: () => void }) {
   const { queue, queueStatus, partyId } = useMatchmaking()
   const { play: playTransToGameselect } = useSound('/sfx/sfx-lobby-trans-to-gameselect.ogg')
   const rankAssetName = user.rank.name.trim().toLowerCase();
-
+  console.log(user.profile_banner)
   const handleBack = () => {
     playTransToGameselect();
     comeback()

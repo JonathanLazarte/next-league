@@ -8,12 +8,15 @@ import { useAppDispatch } from '@/hooks/hooks';
 import { setUser } from '@/redux/slices/userSlice';
 import { setGuestAuth } from '@/redux/slices/authSlice';
 import BackendDeployingFallback from '@/components/BackendFallback/BackendDeployingFallback';
+import DashboardLoadingScreen from '@/components/Loading/DashboardLoadingScreen';
+import { useI18n } from '@/hooks/useI18n';
 
 export default function HomePage() {
   const router = useRouter();
   const dispatch = useAppDispatch();
-  const { isOnline } = useBackendStatus(true);
+  const { isOnline, isDeploying } = useBackendStatus(true);
   const { isAuthenticated, token } = useAuth();
+  const { t } = useI18n();
 
   const handleRedirect = useCallback(() => {
     const storedToken = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
@@ -60,10 +63,14 @@ export default function HomePage() {
     router.replace('/play');
   };
 
-  return (
-    <BackendDeployingFallback
-      onContinueAsGuest={handleContinueAsGuest}
-      onOnline={handleRedirect}
-    />
-  );
+  if (isDeploying) {
+    return (
+      <BackendDeployingFallback
+        onContinueAsGuest={handleContinueAsGuest}
+        onOnline={handleRedirect}
+      />
+    );
+  }
+
+  return <DashboardLoadingScreen label={t("common.loadingWord")} />;
 }

@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk, createSelector } from "@reduxjs/toolkit";
 import { confirmPurchase } from "./purchaseSlice";
+import { hydrateGuestSnapshot, syncSession } from "@/redux/slices/authSlice";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -58,6 +59,16 @@ const userIconsSlice = createSlice({
       .addCase(getUserIcons.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload || "Something went wrong";
+      })
+      .addCase(hydrateGuestSnapshot, (state, action) => {
+        state.loading = false;
+        state.icons = action.payload.icons;
+      })
+      .addCase(syncSession.fulfilled, (state, action) => {
+        const icons = (action.payload.user as { icons?: { id: string }[] }).icons;
+        if (!Array.isArray(icons)) return;
+        state.loading = false;
+        state.icons = icons.map((icon) => ({ id: String(icon.id) }));
       })
       .addCase(confirmPurchase.fulfilled, (state, action) => {
         const { newInventoryItem, type } = action.payload;

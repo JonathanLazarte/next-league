@@ -1,0 +1,37 @@
+{
+  "user": {
+    "userName": "Invitado",
+    "id": "8bd66836-d9d6-4c42-9e24-fda3d2e3a10d",
+    "alias": "Invitado",
+    "tag": "LAS",
+    "title": "Novice",
+    "level": 1,
+    "EXP": 0,
+    "BE": 2000000,
+    "RP": 300000,
+    "rank": { "name": "Bronze", "level": 4, "points": 100 },
+    "profile_icon": "5909",
+    "profile_background": "Aatrox_30",
+    "profile_banner": "",
+    "profile_border": "theme-7-border",
+    "profile_title": "",
+    "loading": false,
+    "token": "8bd66836-d9d6-4c42-9e24-fda3d2e3a10d"
+  },
+  "champions": [
+    { "id": "Ahri" },
+    { "id": "Jinx" },
+    { "id": "Kennen" },
+    { "id": "Shen" },
+    { "id": "Darius" }
+  ],
+  "skins": [],
+  "icons": [
+    { "id": "5909" },
+    { "id": "29" },
+    { "id": "23" },
+    { "id": "7" },
+    { "id": "18" },
+    { "id": "20" }
+  ]
+}

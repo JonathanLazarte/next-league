@@ -2,6 +2,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
 import { NavigationProgress } from "@/components/NavigationProgress";
+import PwaRegister from "@/components/PwaRegister/PwaRegister";
 import localFont from "next/font/local";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -15,6 +16,12 @@ const medium = localFont({
 export const metadata = {
   title: "League of Legends",
   description: "League of Legends Client Clone",
+  manifest: "/manifest.webmanifest",
+  themeColor: "#010a13",
+  appleWebApp: {
+    capable: true,
+    title: "League",
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactElement }) {
@@ -50,6 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactElement 
           <>
             {children}
             <NavigationProgress />
+            <PwaRegister />
           </>
         </Providers>
       </body>

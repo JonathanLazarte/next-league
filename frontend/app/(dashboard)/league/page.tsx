@@ -1,16 +1,31 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import dynamic from 'next/dynamic';
 import './league.css';
 import LeagueSidebar from './components/LeagueSidebar';
 import TopControls from './components/TopControls';
 import PatchNotesModal from './components/PatchNotesModal';
-import SkinCarouselSection from './components/subsections/SkinCarouselSection';
-import PatchNotesSection from './components/subsections/PatchNotesSection';
+import Loading from '@/components/Loading/Loading';
 import { SIDEBAR_ITEMS, PATCH_NOTES_ITEM, TRUE_DAMAGE_SET } from './data';
 import { SidebarItem, SkinSlide } from './types';
 import { RESOURCES_URL } from '@/utils/constants';
 import { usePurchase } from '@/hooks/usePurchase';
+
+const SkinCarouselSection = dynamic(
+  () => import('./components/subsections/SkinCarouselSection'),
+  {
+    loading: () => <Loading />,
+    ssr: false,
+  },
+);
+const PatchNotesSection = dynamic(
+  () => import('./components/subsections/PatchNotesSection'),
+  {
+    loading: () => <Loading />,
+    ssr: false,
+  },
+);
 
 export default function LeaguePage() {
   const [activeTab, setActiveTab] = useState<string>('true-damage');
