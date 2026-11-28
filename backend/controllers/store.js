@@ -13,4 +13,10 @@ export class storeController {
 
 		res.status(200).json(result)
 	}
+
+	static async buyIcon(req, res) {
+		const { userId, iconId, coin, price } = req.body
+		const result = await storeModel.buyIcon({ userId, iconId, coin, price })
+		res.status(200).json(result)
+	}
 }

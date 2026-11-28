@@ -143,10 +143,7 @@ export const verifyToken = createAsyncThunk<
           localStorage.removeItem("token");
           return rejectWithValue(data.message || data.error || "Token verification failed");
         }
-        if ([502, 503, 504].includes(response.status)) {
-          return rejectWithValue("Servidor desplegándose");
-        }
-        return rejectWithValue(data.message || data.error || "Token verification failed");
+        return rejectWithValue("down");
       }
 
       rememberGuestAccount(data.user, data.token);

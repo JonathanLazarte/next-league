@@ -15,7 +15,13 @@ export default memo(function PvpRoom({ comeback }: { comeback: () => void }) {
   const { queue, queueStatus, partyId } = useMatchmaking()
   const { play: playTransToGameselect } = useSound('/sfx/sfx-lobby-trans-to-gameselect.ogg')
   const rankAssetName = user.rank.name.trim().toLowerCase();
-  console.log(user.profile_banner)
+  const profileBanner = user.profile_banner ?? "";
+  const bannerAsset = profileBanner.includes(":")
+    ? profileBanner.slice(profileBanner.indexOf(":") + 1)
+    : profileBanner;
+  const bannerSrc = bannerAsset
+    ? `/bannerskins/${bannerAsset.toLowerCase().endsWith(".png") ? bannerAsset : `${bannerAsset}.png`}`
+    : "/bannerskins/default.png";
   const handleBack = () => {
     playTransToGameselect();
     comeback()
@@ -57,7 +63,7 @@ export default memo(function PvpRoom({ comeback }: { comeback: () => void }) {
         <div className="room-user">
           <Image
             className="user-banner"
-            src={`/bannerskins/${user.profile_banner}.png`}
+            src={bannerSrc}
             sizes={"38rem"}
             width={580}
             height={1480}

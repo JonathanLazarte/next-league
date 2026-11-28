@@ -56,10 +56,11 @@ export function useBackendStatus(autoCheck = true): BackendStatusState {
         return true;
       }
 
-      // Si responde 502, 503, 504 es típicamente un proxy (Render, Cloudflare) durante el despliegue
-      if ([502, 503, 504].includes(response.status)) {
+      // 5xx: Render responde 502/503/504 al desplegar. Un server local caído no llega a responder;
+      // si algo responde 500, tampoco hay API usable.
+      if (response.status >= 500) {
         setStatus('deploying');
-        setErrorDetails(`El servidor devolvió HTTP ${response.status} (Iniciando / Desplegando en Render)`);
+        setErrorDetails(`El servidor devolvió HTTP ${response.status}`);
       } else {
         // Otro código (ej: 404 si la ruta no existe pero el server respondió) significa que el backend SÍ está vivo
         setStatus('online');

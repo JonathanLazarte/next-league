@@ -64,7 +64,7 @@ const adminUser = {
   },
   profile_icon: "6668",
   profile_background: "Shen_49",
-  profile_border: 7,
+  profile_border: "theme-17-border",
   id: "mockedid",
 };
 const connectedUsers = [adminUser];

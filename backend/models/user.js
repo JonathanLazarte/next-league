@@ -32,6 +32,14 @@ export class userModel {
   }
 
 
+  static async getUserIcons({ id }) {
+    const result = await usersCollection.findOne(
+      { id },
+      { projection: { icons: 1, _id: 0 } },
+    );
+    return result?.icons ?? [];
+  }
+
   static async getUserSkins({ userID }) {
     const userData = await usersCollection.findOne(
       { id: userID },
@@ -53,5 +61,21 @@ export class userModel {
     );
 
     return result;
+  }
+
+  static async saveIdentity({ userId, profile_icon, title, profile_title, profile_banner, profile_border }) {
+    if (!userId || userId === "guest-token") return { matchedCount: 0 };
+    return usersCollection.updateOne(
+      { id: userId },
+      {
+        $set: {
+          profile_icon: String(profile_icon ?? ""),
+          title: String(title ?? "").slice(0, 80),
+          profile_title: String(profile_title ?? "").slice(0, 80),
+          profile_banner: String(profile_banner ?? "").slice(0, 120),
+          profile_border: String(profile_border ?? "").slice(0, 80),
+        },
+      },
+    );
   }
 }

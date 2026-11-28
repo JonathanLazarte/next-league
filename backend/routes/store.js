@@ -6,3 +6,5 @@ export const storeRouter = Router()
 storeRouter.post('/skin', storeController.buySkin)
 
 storeRouter.post('/champion', storeController.buyChampion)
+
+storeRouter.post('/icon', storeController.buyIcon)

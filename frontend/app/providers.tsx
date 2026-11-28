@@ -9,7 +9,7 @@ import { hydrateGuestSnapshot, logout, syncSession, verifyToken } from "@/redux/
 import { setLanguage } from "@/redux/slices/settingsSlice";
 import { useAppSelector, useAppDispatch } from '@/hooks/hooks'
 import { LOCALE_STORAGE_KEY } from "@/hooks/useI18n";
-import { GUEST_ID, isServerDownMessage, readGuestSnapshot } from "@/data/guestSnapshot";
+import { apiUnreachable, GUEST_ID, isServerDownMessage, readGuestSnapshot } from "@/data/guestSnapshot";
 import { useBackendStatus } from "@/hooks/useBackendStatus";
 
 
@@ -34,9 +34,13 @@ export const AuthProvider = ({ children }: { children: React.ReactElement}) => {
       const tokenToCheck = token || (!explicitLogout ? GUEST_ID : null);
       if (tokenToCheck) {
         const result = await dispatch(verifyToken(tokenToCheck));
-        if (verifyToken.rejected.match(result) && !explicitLogout && isServerDownMessage(result.payload)) {
+        if (verifyToken.rejected.match(result) && isServerDownMessage(result.payload)) {
+          localStorage.removeItem("explicit-logout");
           dispatch(hydrateGuestSnapshot(readGuestSnapshot()));
         }
+      } else if (await apiUnreachable()) {
+        localStorage.removeItem("explicit-logout");
+        dispatch(hydrateGuestSnapshot(readGuestSnapshot()));
       }
 
       setIsInitialized(true);

@@ -15,6 +15,7 @@ describe("guest snapshot", () => {
   });
 
   test("a network failure matches and a 401 message does not", () => {
+    expect(isServerDownMessage("down")).toBe(true);
     expect(isServerDownMessage("TypeError: Failed to fetch")).toBe(true);
     expect(isServerDownMessage("Servidor desplegándose")).toBe(true);
     expect(isServerDownMessage("AbortError: The operation was aborted")).toBe(true);

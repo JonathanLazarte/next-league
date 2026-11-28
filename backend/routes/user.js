@@ -9,4 +9,8 @@ userRouter.post('/champion-collection', userController.getAllOwned)
 
 userRouter.post('/skin-collection', userController.getUserSkins)
 
+userRouter.post('/icon-collection', userController.getUserIcons)
+
 userRouter.post('/save-settings', userController.saveSettings)
+
+userRouter.post('/save-identity', userController.saveIdentity)

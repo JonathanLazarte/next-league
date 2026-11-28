@@ -19,4 +19,24 @@ export class dataController{
 	res.status(200).json(skins)
 	}
 
+	static async getProfileIcons(req, res) {
+		const catalog = await dataModel.getProfileIcons(req.query.locale);
+		res.status(200).json(catalog);
+	}
+
+	static async getProfileTitles(req, res) {
+		const catalog = await dataModel.getProfileTitles(req.query.locale);
+		res.status(200).json(catalog);
+	}
+
+	static async getProfileBorders(req, res) {
+		const catalog = await dataModel.getProfileBorders(req.query.locale);
+		res.status(200).json(catalog);
+	}
+
+	static async getProfileBanners(req, res) {
+		const catalog = await dataModel.getProfileBanners(req.query.locale);
+		res.status(200).json(catalog);
+	}
+
 }

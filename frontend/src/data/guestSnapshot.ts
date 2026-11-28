@@ -12,7 +12,22 @@ export interface GuestSnapshot {
 }
 
 export function isServerDownMessage(message: string | undefined) {
-  return /failed to fetch|network|typeerror|abort|despleg/i.test(message ?? "");
+  return message === "down" || /failed to fetch|network|typeerror|abort|despleg|econnrefused/i.test(message ?? "");
+}
+
+export async function apiUnreachable() {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+  if (!apiUrl) return false;
+  try {
+    const response = await fetch(`${apiUrl}/api/v1/health`, {
+      method: "GET",
+      cache: "no-store",
+      signal: AbortSignal.timeout(6000),
+    });
+    return response.status >= 500;
+  } catch {
+    return true;
+  }
 }
 
 export function readGuestSnapshot(): GuestSnapshot {

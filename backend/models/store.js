@@ -39,4 +39,19 @@ export class storeModel {
 
     return { id: championId };
   }
+
+  static async buyIcon({ userId, iconId, coin, price }) {
+    const id = String(iconId);
+    await usersCollection.updateOne(
+      { id: userId },
+      { $addToSet: { icons: { id } } },
+    );
+    if (coin === "BE") {
+      await usersCollection.updateOne({ id: userId }, { $inc: { BE: -price } });
+    }
+    if (coin === "RP") {
+      await usersCollection.updateOne({ id: userId }, { $inc: { RP: -price } });
+    }
+    return { id };
+  }
 }
