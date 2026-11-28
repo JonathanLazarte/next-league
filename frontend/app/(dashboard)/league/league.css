@@ -422,7 +422,7 @@
 
 .league-buy-button:active {
     background: linear-gradient(to bottom, #261f17, #271d12, #19140e);
-    border-image: linear-gradient(to botton, #463817, #57431f, #694f27)1!important;
+    border-image: linear-gradient(to bottom, #463817, #57431f, #694f27) 1 !important;
     color: #6e5325;
 }
 
