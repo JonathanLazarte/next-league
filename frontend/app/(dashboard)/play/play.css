@@ -92,7 +92,7 @@
 }
 
 .gamemode-wrapper {
-    width: clamp(0px, 33rem, 320px);
+    width: clamp(0px, 33rem, 330px);
     height: 60rem;
     justify-content: flex-start;
     flex-direction: column;

@@ -19,6 +19,7 @@ describe("guest snapshot", () => {
     expect(isServerDownMessage("TypeError: Failed to fetch")).toBe(true);
     expect(isServerDownMessage("Servidor desplegándose")).toBe(true);
     expect(isServerDownMessage("AbortError: The operation was aborted")).toBe(true);
+    expect(isServerDownMessage("TimeoutError: signal timed out")).toBe(true);
     expect(isServerDownMessage("unauthorized")).toBe(false);
     expect(isServerDownMessage("Token verification failed")).toBe(false);
     expect(isServerDownMessage("Ningun usuario coincide con el token")).toBe(false);

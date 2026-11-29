@@ -12,7 +12,7 @@ export interface GuestSnapshot {
 }
 
 export function isServerDownMessage(message: string | undefined) {
-  return message === "down" || /failed to fetch|network|typeerror|abort|despleg|econnrefused/i.test(message ?? "");
+  return message === "down" || /failed to fetch|network|typeerror|abort|timeout|timed out|despleg|econnrefused/i.test(message ?? "");
 }
 
 export async function apiUnreachable() {
