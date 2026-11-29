@@ -85,7 +85,7 @@
 
 .header-tab svg {
     width: 2.8rem;
-    height: 50px;
+    aspect-ratio: 1/0.95;
 }
 
 .header-tab.main {

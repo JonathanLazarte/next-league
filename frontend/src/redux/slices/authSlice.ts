@@ -138,13 +138,13 @@ export const verifyToken = createAsyncThunk<
         data = { message: "Servidor desplegándose" };
       }
 
-      if (!response.ok) {
-        if (response.status === 401 || response.status === 403) {
-          localStorage.removeItem("token");
-          return rejectWithValue(data.message || data.error || "Token verification failed");
-        }
-        return rejectWithValue("down");
+      if (response.status === 401 || response.status === 403) {
+        localStorage.removeItem("token");
+        const message = data.error || data.message;
+        return rejectWithValue(message && !/despleg/i.test(message) ? message : "unauthorized");
       }
+
+      if (!response.ok) return rejectWithValue("down");
 
       rememberGuestAccount(data.user, data.token);
       return data as { token: string; user: User };
@@ -191,6 +191,7 @@ interface AuthState {
   loading: boolean;
   offline: boolean;
   error: null | string | undefined;
+  verifyRequestId: string | null;
 }
 
 const initialState: AuthState = {
@@ -199,6 +200,7 @@ const initialState: AuthState = {
   loading: false,
   offline: false,
   error: null,
+  verifyRequestId: null,
 };
 
 const authSlice = createSlice({
@@ -209,7 +211,9 @@ const authSlice = createSlice({
       state.isAuthenticated = false;
       state.token = null;
       state.offline = false;
+      state.loading = false;
       state.error = null;
+      state.verifyRequestId = null;
     },
     clearError: (state) => {
       state.error = null;
@@ -261,10 +265,13 @@ const authSlice = createSlice({
         state.error = action.payload;
       })
       // Verify token
-      .addCase(verifyToken.pending, (state) => {
+      .addCase(verifyToken.pending, (state, action) => {
+        state.verifyRequestId = action.meta.requestId;
+        if (state.offline) return;
         state.loading = true;
       })
       .addCase(verifyToken.fulfilled, (state, action: PayloadAction<{ user: User; token: string }>) => {
+        if (state.verifyRequestId !== action.meta.requestId) return;
         state.loading = false;
         state.isAuthenticated = true;
         state.offline = false;
@@ -272,6 +279,8 @@ const authSlice = createSlice({
         state.error = null;
       })
       .addCase(verifyToken.rejected, (state, action) => {
+        if (state.verifyRequestId !== action.meta.requestId) return;
+        if (state.offline) return;
         state.loading = false;
         state.isAuthenticated = false;
         state.token = null;

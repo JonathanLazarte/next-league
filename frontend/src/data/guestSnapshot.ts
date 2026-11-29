@@ -24,7 +24,7 @@ export async function apiUnreachable() {
       cache: "no-store",
       signal: AbortSignal.timeout(6000),
     });
-    return response.status >= 500;
+    return response.status === 502 || response.status === 503 || response.status === 504;
   } catch {
     return true;
   }

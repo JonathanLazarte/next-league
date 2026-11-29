@@ -9,13 +9,18 @@ const minimumIntervalMs = Number.isFinite(minimumIntervalSeconds)
   ? Math.max(minimumIntervalSeconds, 0) * 1_000
   : 60_000
 const lastLoggedAt = new Map()
+const maxPaths = 200
 
 export class connectionModel {
   static async log({ ip, path, geo, userAgent, language }) {
     const now = new Date()
     const previousLog = lastLoggedAt.get(ip)
 
-    if (previousLog && now.getTime() - previousLog < minimumIntervalMs) {
+    if (
+      previousLog &&
+      previousLog.path === path &&
+      now.getTime() - previousLog.at < minimumIntervalMs
+    ) {
       return { logged: false, reason: 'rate_limited' }
     }
 
@@ -31,15 +36,21 @@ export class connectionModel {
         },
         $setOnInsert: { firstSeen: now },
         $inc: { visits: 1 },
+        $push: {
+          paths: {
+            $each: [{ path, at: now }],
+            $slice: -maxPaths,
+          },
+        },
       },
       { upsert: true },
     )
 
-    lastLoggedAt.set(ip, now.getTime())
+    lastLoggedAt.set(ip, { at: now.getTime(), path })
     if (lastLoggedAt.size > 10_000) {
       const cutoff = now.getTime() - minimumIntervalMs
       for (const [loggedIp, loggedAt] of lastLoggedAt) {
-        if (loggedAt < cutoff) lastLoggedAt.delete(loggedIp)
+        if (loggedAt.at < cutoff) lastLoggedAt.delete(loggedIp)
       }
     }
 

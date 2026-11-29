@@ -56,9 +56,7 @@ export function useBackendStatus(autoCheck = true): BackendStatusState {
         return true;
       }
 
-      // 5xx: Render responde 502/503/504 al desplegar. Un server local caído no llega a responder;
-      // si algo responde 500, tampoco hay API usable.
-      if (response.status >= 500) {
+      if (response.status === 502 || response.status === 503 || response.status === 504) {
         setStatus('deploying');
         setErrorDetails(`El servidor devolvió HTTP ${response.status}`);
       } else {

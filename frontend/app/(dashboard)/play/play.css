@@ -92,26 +92,27 @@
 }
 
 .gamemode-wrapper {
-    width: 33rem;
+    width: clamp(0px, 33rem, 320px);
     height: 60rem;
     justify-content: flex-start;
     flex-direction: column;
     display: flex;
+    container-type: inline-size;
 }
 .mode-title {
-    font-size: 3.3rem;
+    font-size: 10cqw; /* 3.3rem */
     line-height: 1.1;
-    margin-top: 1rem;
+    margin-top: 3.0303cqw; /* 1rem */
     color: #ccbd90;
     font-family: Bold;
-    height: 7.5rem;
-    letter-spacing: 1px;
+    height: 22.7273cqw; /* 7.5rem */
+    letter-spacing: 0.303cqw; /* 1px @ 1rem = 10px */
     transition: color 1s;
 }
 .mode-subtitle {
     color: #ccbd90;
     font-family: "Bold";
-    font-size: 1.9rem;
+    font-size: 5.7576cqw; /* 1.9rem */
     transition: color 1s;
 }
 .gamemode-wrapper.active .mode-title, .gamemode-wrapper.active .mode-subtitle {
@@ -125,34 +126,34 @@
     align-items: center;
     text-align: center;
     cursor: pointer;
-    padding-bottom: 2rem;
-    padding-right: 5rem;
+    padding-bottom: 6.0606cqw; /* 2rem */
+    padding-right: 15.1515cqw; /* 5rem */
     position: relative;
-    height: 30rem;
+    height: 90.9091cqw; /* 30rem */
 }
 .map-img-wrapper {
     position: relative;
-    width: 13rem;
-    height: 15rem;
+    width: 39.3939cqw; /* 13rem */
+    height: 45.4545cqw; /* 15rem */
 }
 .map-img-wrapper img {
-    width: 12.5rem;
-    margin-bottom: 2.24rem;
+    width: 37.8788cqw; /* 12.5rem */
+    margin-bottom: 6.7879cqw; /* 2.24rem */
     position: absolute;
     transition: opacity 0.3s;
     pointer-events: none;
 }
 .gamemode-active-animation {
-    width: 12.5rem;
-    margin-bottom: 2.24rem;
+    width: 37.8788cqw; /* 12.5rem */
+    margin-bottom: 6.7879cqw; /* 2.24rem */
     position: absolute;
     transition: opacity 0.3s;
     z-index: 3;
 }
 
 .dividing-line {
-    width: 100%;
-    height: 1px;
+    width: 100cqw;
+    height: 0.303cqw; /* 1px @ 1rem = 10px */
     background: #5f747b;
     bottom: 0;
     left: 0;
@@ -176,15 +177,15 @@
 }
 .gamemode-description {
     display: flex;
-    padding-top: 2rem;
-    padding-bottom: 2.4rem;
-    width: 29.76rem;
-    margin-bottom: 1rem;
+    padding-top: 6.0606cqw; /* 2rem */
+    padding-bottom: 7.2727cqw; /* 2.4rem */
+    width: 90.1818cqw; /* 29.76rem */
+    margin-bottom: 3.0303cqw; /* 1rem */
     color: gray;
     line-height: 1.5;
-    font-size: 1.8rem;
+    font-size: 5.4545cqw; /* 1.8rem */
     font-family: Spiegel-Regular;
-    height: 14.5rem;
+    height: 43.9394cqw; /* 14.5rem */
     visibility: hidden;
 }
 .gamemode-wrapper.active .gamemode-description, .gamemode-wrapper.active .queue-option {
@@ -193,7 +194,7 @@
 }
 .gamemode-wrapper.active .gamemode-description {
     color: #e5dcca;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+    border-bottom: 0.303cqw solid rgba(255, 255, 255, 0.3); /* 1px @ 1rem = 10px */
 }
 .gamemode-wrapper.hovered .gamemode-description{
     visibility: visible;
@@ -208,14 +209,14 @@
 .queue-option {
     display: flex;
     align-items: center;
-    font-size: 1.9rem;
+    font-size: 5.7576cqw; /* 1.9rem */
     color: #ccbd90;
     cursor: pointer;
     font-family: Bold;
-    letter-spacing: 0.1rem;
+    letter-spacing: 0.303cqw; /* 0.1rem */
     text-transform: uppercase;
     transition: color 0.4s;
-    height: 4.3rem;
+    height: 13.0303cqw; /* 4.3rem */
     visibility: hidden;
     opacity: 0;
     transition: opacity 0.4s, color 0.4s;
@@ -241,11 +242,11 @@
 
 .queue-option .custom-checkbox {
     transform: rotate(45deg);
-    border: 3px solid var(--gold-five);
+    border: 0.9091cqw solid var(--gold-five); /* 3px @ 1rem = 10px */
     border-image: linear-gradient(-45deg, var(--gold-five), var(--gold-four)) 1;
-    height: 1.5rem;
-    width: 1.5rem;
-    margin-right: 1.2rem;
+    height: 4.5455cqw; /* 1.5rem */
+    width: 4.5455cqw; /* 1.5rem */
+    margin-right: 3.6364cqw; /* 1.2rem */
     display: flex;
     justify-content: center;
     align-items: center;
@@ -254,8 +255,8 @@
 }
 
 .checkboxMark {
-    height: 6px;
-    width: 6px;
+    height: 1.8182cqw; /* 6px @ 1rem = 10px */
+    width: 1.8182cqw;
     background-color: var(--gold-one);
 }
 
