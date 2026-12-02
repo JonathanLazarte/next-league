@@ -157,8 +157,8 @@
   margin: 0;
   color: var(--gold-one);
   font-family: Bold;
-  font-size: 2.5rem;
-  letter-spacing: 0.16em;
+  font-size: 2.2rem;
+  letter-spacing: 1px;
   text-align: center;
   display: flex;
   align-items: flex-start;
@@ -181,20 +181,19 @@
   justify-content: space-between;
   gap: 1.6rem;
   margin-top: 1.6rem;
-}
-
-.identity-toolbar.is-banners {
-  padding-bottom: 1.2rem;
+  height: 4.5rem;
   border-bottom: 1px solid #1d292d;
+  padding-bottom: 1.2rem;
 }
 
-.identity-toolbar.is-banners .search-filter.is-toolbar {
+.identity-toolbar .search-filter.is-toolbar {
   width: 25rem;
-  height: 3.7rem;
   background: #020607;
   border: 1px solid #785a28;
   border-image: none;
+  height: 3.8rem;
 }
+
 
 .identity-unowned {
   display: flex;
@@ -320,9 +319,10 @@
 
 .identity-border-row {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
-  gap: 0.8rem;
-  padding-bottom: 0.8rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 2rem;
+  padding-bottom: 2rem;
+  padding-right: 2.6rem;
 }
 
 .identity-title {
@@ -406,7 +406,7 @@
   display: flex;
   width: 100%;
   min-width: 0;
-  height: 30rem;
+  height: 26.8rem;
   flex-direction: column;
   align-items: center;
   gap: 0.45rem;
@@ -418,13 +418,12 @@
 }
 
 .identity-border img {
-  width: 9.6rem;
-  height: 9.6rem;
+  width: 100%;
   object-fit: contain;
 }
 
-.identity-border.is-selected img,
-.identity-border:hover img {
+.identity-border.is-selected,
+.identity-border:hover{
   outline: 2px solid var(--gold-two);
   outline-offset: -2px;
 }
