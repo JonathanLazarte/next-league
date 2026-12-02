@@ -62,9 +62,17 @@ const matchmakingSlice = createSlice({
     leaveParty: (state) => {
       state.partyId = null;
       state.queue = null;
+      state.partyMembers = null;
+      state.queueStatus = "idle";
+      state.queueStartedAt = null;
+      state.estimatedQueueTime = 0;
+    },
+    removePartyMember: (state, action: PayloadAction<string>) => {
+      if (!state.partyMembers) return;
+      state.partyMembers = state.partyMembers.filter((member) => member.userId !== action.payload);
     }
   },
 });
 
-export const { setQueue, setQueueStatus, setParty, setPartyMembers, leaveParty } = matchmakingSlice.actions;
+export const { setQueue, setQueueStatus, setParty, setPartyMembers, leaveParty, removePartyMember } = matchmakingSlice.actions;
 export default matchmakingSlice.reducer;

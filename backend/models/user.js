@@ -8,11 +8,10 @@ const usersCollection = dataBase.collection("users");
 export class userModel {
 
 
-  static async getUserData({ token }) {
-    //const foundUser = usersDB.find(user => user.userName == body.userName && user.password == body.password)
+  static async getUserData({ userId }) {
     const user = await usersCollection.findOne(
-      { id: token }, // Filtro: busca el usuario por su ID
-      { projection: { pokemon: 0, items: 0 } }, // Proyección: excluye 'pokemon'
+      { id: userId },
+      { projection: { pokemon: 0, items: 0, password: 0 } },
     );
     if (user) {
       return user;

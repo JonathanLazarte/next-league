@@ -1,6 +1,7 @@
 import { createSlice, PayloadAction, createAsyncThunk } from '@reduxjs/toolkit';
 import { fetchUser } from '@/redux/slices/userSlice'
 import { DatabaseUser } from '@/types/user';
+import { readSessionToken, sessionHeaders } from '@/utils/sessionAuth';
 
 
 export const saveSettings = createAsyncThunk<
@@ -12,13 +13,13 @@ export const saveSettings = createAsyncThunk<
   { rejectValue: string }
 >(
   'settings/saveSettings',
-  async ({ userId, settings }, { rejectWithValue }) => {
+  async ({ settings }, { rejectWithValue }) => {
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/user/save-settings`,
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ userId, settings })
+          headers: sessionHeaders(readSessionToken()),
+          body: JSON.stringify({ settings })
         })
 
       if (!response.ok) return rejectWithValue('fetch failed')

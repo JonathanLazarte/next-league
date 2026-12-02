@@ -1,10 +1,13 @@
 import { User, UserCredentials } from "@/types/user";
 import { createSlice, createAsyncThunk, createAction, type PayloadAction } from "@reduxjs/toolkit";
 import { GUEST_ID, rememberGuestAccount, type GuestSnapshot } from "@/data/guestSnapshot";
+import { clearSessionCookie, rememberSessionCookie } from "@/utils/sessionAuth";
 
 // Async thunk para login
+export type AuthSession = { user: User; token: string };
+
 export const loginUser = createAsyncThunk<
-  User,
+  AuthSession,
   UserCredentials,
   {
     rejectValue: string;
@@ -39,8 +42,48 @@ export const loginUser = createAsyncThunk<
       }
       // Guardar token en localStorage
       localStorage.setItem("token", data.token);
+      localStorage.removeItem("explicit-logout");
+      await rememberSessionCookie(data.token);
 
-      return data as User;
+      return { user: data.user, token: data.token };
+    } catch (error) {
+      const errStr = String(error);
+      if (errStr.includes("Failed to fetch") || errStr.includes("NetworkError")) {
+        return rejectWithValue("El servidor backend se está desplegando o no responde. Por favor espera unos momentos.");
+      }
+      return rejectWithValue(errStr);
+    }
+  },
+);
+
+export const loginGuest = createAsyncThunk<
+  AuthSession,
+  void,
+  { rejectValue: string }
+>(
+  "auth/loginGuest",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/v1/auth/guest`,
+        { method: "POST" },
+      );
+      let data: Record<string, any> = {};
+      try {
+        data = await response.json();
+      } catch {
+        data = { error: "El servidor backend se está desplegando o iniciando en Render." };
+      }
+      if (!response.ok) {
+        if ([502, 503, 504].includes(response.status)) {
+          return rejectWithValue("El servidor backend se está desplegando o iniciando (cold start de Render). Por favor espera unos momentos.");
+        }
+        return rejectWithValue(data.error || "Login failed");
+      }
+      localStorage.setItem("token", data.token);
+      localStorage.removeItem("explicit-logout");
+      await rememberSessionCookie(data.token);
+      return { user: data.user, token: data.token };
     } catch (error) {
       const errStr = String(error);
       if (errStr.includes("Failed to fetch") || errStr.includes("NetworkError")) {
@@ -53,7 +96,7 @@ export const loginUser = createAsyncThunk<
 
 // Async thunk para registro
 export const registerUser = createAsyncThunk<
-  User,
+  AuthSession,
   UserCredentials,
   {
     rejectValue: string;
@@ -88,8 +131,10 @@ export const registerUser = createAsyncThunk<
       }
       // Guardar token en localStorage
       localStorage.setItem("token", data.token);
+      localStorage.removeItem("explicit-logout");
+      await rememberSessionCookie(data.token);
 
-      return data;
+      return { user: data.user, token: data.token };
     } catch (error) {
       const errStr = String(error);
       if (errStr.includes("Failed to fetch") || errStr.includes("NetworkError")) {
@@ -140,6 +185,7 @@ export const verifyToken = createAsyncThunk<
 
       if (response.status === 401 || response.status === 403) {
         localStorage.removeItem("token");
+        await clearSessionCookie();
         const message = data.error || data.message;
         return rejectWithValue(message && !/despleg/i.test(message) ? message : "unauthorized");
       }
@@ -147,6 +193,7 @@ export const verifyToken = createAsyncThunk<
       if (!response.ok) return rejectWithValue("down");
 
       rememberGuestAccount(data.user, data.token);
+      await rememberSessionCookie(data.token);
       return data as { token: string; user: User };
     } catch (error) {
       // IMPORTANTE: NO borrar token de localStorage si fue fallo de red/despliegue
@@ -172,10 +219,14 @@ export const syncSession = createAsyncThunk<
           signal: AbortSignal.timeout(6000),
         },
       );
-      if (response.status === 401 || response.status === 403) return rejectWithValue("unauthorized");
+      if (response.status === 401 || response.status === 403) {
+        await clearSessionCookie();
+        return rejectWithValue("unauthorized");
+      }
       if (!response.ok) return rejectWithValue("down");
       const data = await response.json();
       rememberGuestAccount(data.user, data.token);
+      await rememberSessionCookie(token);
       return data as { token: string; user: User };
     } catch (error) {
       return rejectWithValue(String(error));
@@ -238,6 +289,10 @@ const authSlice = createSlice({
         state.loading = true;
         state.error = null;
       })
+      .addCase(loginGuest.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
       .addCase(loginUser.fulfilled, (state, action) => {
         state.loading = false;
         state.isAuthenticated = true;
@@ -245,7 +300,18 @@ const authSlice = createSlice({
         state.token = action.payload.token;
         state.error = null;
       })
+      .addCase(loginGuest.fulfilled, (state, action) => {
+        state.loading = false;
+        state.isAuthenticated = true;
+        state.offline = false;
+        state.token = action.payload.token;
+        state.error = null;
+      })
       .addCase(loginUser.rejected, (state, action: PayloadAction<string | undefined>) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      .addCase(loginGuest.rejected, (state, action: PayloadAction<string | undefined>) => {
         state.loading = false;
         state.error = action.payload;
       })
@@ -270,7 +336,7 @@ const authSlice = createSlice({
         if (state.offline) return;
         state.loading = true;
       })
-      .addCase(verifyToken.fulfilled, (state, action: PayloadAction<{ user: User; token: string }>) => {
+      .addCase(verifyToken.fulfilled, (state, action) => {
         if (state.verifyRequestId !== action.meta.requestId) return;
         state.loading = false;
         state.isAuthenticated = true;

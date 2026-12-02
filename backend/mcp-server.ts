@@ -75,7 +75,7 @@ function buildServer(): McpServer {
     'players_login',
     {
       description:
-        'Inicia sesión y devuelve token/id de usuario (POST /auth/login).',
+        'Inicia sesión y devuelve un token de sesión opaco (POST /auth/login). El token no es el id.',
       inputSchema: {
         userName: z.string(),
         password: z.string(),
@@ -90,7 +90,7 @@ function buildServer(): McpServer {
   server.registerTool(
     'players_verify_token',
     {
-      description: 'Eco del token (verifyToken en el modelo).',
+      description: 'Comprueba un token de sesión opaco. Un id de usuario no es válido.',
       annotations: { readOnlyHint: true },
       inputSchema: { token: z.string() },
     },
@@ -101,11 +101,11 @@ function buildServer(): McpServer {
     'players_get_user_data',
     {
       description:
-        'Obtiene datos del usuario por id guardado como token (getUserData).',
+        'Obtiene datos del usuario por su id. No acepta el token de sesión.',
       annotations: { readOnlyHint: true },
-      inputSchema: { token: z.string().describe('id del usuario en la BD') },
+      inputSchema: { userId: z.string().describe('id del usuario en la BD') },
     },
-    async ({ token }) => runTool(() => usersModel.getUserData({ token })),
+    async ({ userId }) => runTool(() => usersModel.getUserData({ userId })),
   )
 
   server.registerTool(

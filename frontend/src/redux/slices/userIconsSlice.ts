@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk, createSelector } from "@reduxjs/toolkit";
 import { confirmPurchase } from "./purchaseSlice";
 import { hydrateGuestSnapshot, syncSession } from "@/redux/slices/authSlice";
+import { sessionHeaders } from "@/utils/sessionAuth";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -14,12 +15,11 @@ export const getUserIcons = createAsyncThunk<
   { rejectValue: string }
 >(
   "userIcons/getUserIcons",
-  async (id, { rejectWithValue }) => {
+  async (token, { rejectWithValue }) => {
     try {
       const response = await fetch(`${API_URL}/api/v1/user/icon-collection`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id }),
+        headers: sessionHeaders(token),
       });
       if (!response.ok) throw new Error("Failed to fetch icons");
       const data: UserIcon[] = await response.json();

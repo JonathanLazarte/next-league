@@ -7,6 +7,7 @@ import { confirmPurchase } from "./purchaseSlice";
 import { hydrateGuestSnapshot, syncSession } from "@/redux/slices/authSlice";
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 import { RootState } from '../store'
+import { sessionHeaders } from "@/utils/sessionAuth";
 
 type ChampionResponse = { id: string }[]
 
@@ -17,12 +18,11 @@ export const getUserChampions = createAsyncThunk<
   { rejectValue: string }
 >(
   "userChampions/getUserChampions",
-  async (id, { rejectWithValue }) => {
+  async (token, { rejectWithValue }) => {
     try {
       const response = await fetch(`${API_URL}/api/v1/user/champion-collection`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id }),
+        headers: sessionHeaders(token),
       });
 
       if (!response.ok) throw new Error("Failed to fetch Champions");

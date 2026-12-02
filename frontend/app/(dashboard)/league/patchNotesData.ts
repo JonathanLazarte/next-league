@@ -33,6 +33,11 @@ interface PatchText {
 
 const PATCH_META: { version: string; categories: ChangeCategory[]; highlights: PatchNote["highlights"] }[] = [
   {
+    version: "0.6.0",
+    highlights: { features: 2, improvements: 0, fixes: 1 },
+    categories: ["feature", "feature", "fix"],
+  },
+  {
     version: "0.5.0",
     highlights: { features: 2, improvements: 2, fixes: 0 },
     categories: ["feature", "improvement", "improvement", "feature"],
@@ -56,6 +61,42 @@ const PATCH_META: { version: string; categories: ChangeCategory[]; highlights: P
 
 const PATCH_TEXT: Record<"es" | "en", PatchText[]> = {
   es: [
+    {
+      season: "TEMPORADA 2026",
+      date: "29 DE NOVIEMBRE, 2026",
+      title: "SESIÓN Y TIENDA",
+      subtitle: "La cuenta entra con una sesión propia y la tienda cobra el precio del catálogo.",
+      devQuote:
+        "El id dejó de ser la llave. La compra ya no cree el precio que manda el navegador.",
+      changes: [
+        {
+          title: "Sesión opaca y contraseña con hash",
+          context: "El token era el id del usuario y la contraseña se comparaba en texto plano.",
+          details: [
+            "La sesión es un token aparte, guardado en Mongo como hash, con vencimiento a 30 días. Las rutas privadas y el socket lo exigen.",
+            "Las contraseñas nuevas y las que entran bien pasan a scrypt. El invitado ya no manda una contraseña compartida.",
+            "Login, registro, invitado y verify responden { user, token }.",
+          ],
+        },
+        {
+          title: "La tienda cobra el catálogo",
+          context: "El precio viajaba en el cuerpo de la compra y el saldo se restaba en el cliente.",
+          details: [
+            "El servidor ignora el precio enviado y cobra el del catálogo, en BE o RP.",
+            "Una sola escritura agrega el artículo y descuenta el saldo. Una segunda compra del mismo artículo responde 409 y no deja el saldo en negativo.",
+          ],
+        },
+        {
+          title: "Salas, chat y cookie de la página",
+          context: "Presencia, salas y cola vivían en un solo callback, y el middleware buscaba una cookie que el login no escribía.",
+          details: [
+            "La lista ya no duplica al reconectar. La sala tiene una sola forma. Si sale el dueño, la sala se cierra. La cola se cancela por su id.",
+            "El remitente del chat sale de la sesión. El indicador de escritura llega con el alias.",
+            "La página guarda una cookie HttpOnly de 30 días. Con esa cookie, login y registro redirigen a League. Play sigue abriendo sin cookie para el invitado sin servidor.",
+          ],
+        },
+      ],
+    },
     {
       season: "TEMPORADA 2026",
       date: "14 DE NOVIEMBRE, 2026",
@@ -210,6 +251,42 @@ const PATCH_TEXT: Record<"es" | "en", PatchText[]> = {
     },
   ],
   en: [
+    {
+      season: "SEASON 2026",
+      date: "NOVEMBER 29, 2026",
+      title: "SESSION AND STORE",
+      subtitle: "Accounts sign in with their own session, and the store charges the catalog price.",
+      devQuote:
+        "The id is no longer the key. A purchase no longer trusts the price sent by the browser.",
+      changes: [
+        {
+          title: "Opaque session and hashed passwords",
+          context: "The token was the user id, and the password was compared as plain text.",
+          details: [
+            "The session is a separate token, stored in Mongo as a hash, and it expires after 30 days. Private routes and the socket require it.",
+            "New passwords, and old ones that sign in successfully, are stored with scrypt. Guest sign-in no longer sends a shared password.",
+            "Login, register, guest, and verify all respond with { user, token }.",
+          ],
+        },
+        {
+          title: "The store charges the catalog",
+          context: "The price traveled in the purchase body, and the client subtracted the balance itself.",
+          details: [
+            "The server ignores the sent price and charges the catalog price, in BE or RP.",
+            "One write adds the item and debits the balance. A second purchase of the same item returns 409 and does not drive the balance negative.",
+          ],
+        },
+        {
+          title: "Parties, chat, and the page cookie",
+          context: "Presence, parties, and the queue lived in one callback, and the middleware looked for a cookie the login never wrote.",
+          details: [
+            "The presence list no longer duplicates a user on reconnect. A party has one shape. If the owner leaves, the party closes. A queue is canceled by its id.",
+            "The chat sender comes from the session. The typing indicator arrives with the alias.",
+            "The page stores a 30-day HttpOnly cookie. With that cookie, login and register redirect to League. Play still opens without a cookie so the offline guest can load.",
+          ],
+        },
+      ],
+    },
     {
       season: "SEASON 2026",
       date: "NOVEMBER 14, 2026",

@@ -24,5 +24,7 @@ export async function connectDatabase() {
   await Promise.all([
     database.collection("connections").createIndex({ ip: 1 }, { unique: true }),
     database.collection("connections").createIndex({ lastSeen: -1 }),
+    database.collection("sessions").createIndex({ tokenHash: 1 }, { unique: true }),
+    database.collection("sessions").createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
   ]);
 }

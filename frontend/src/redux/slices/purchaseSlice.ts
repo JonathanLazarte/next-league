@@ -5,6 +5,7 @@ import {
   PayloadAction
 } from "@reduxjs/toolkit";
 import { RootState } from "../store";
+import { sessionHeaders } from "@/utils/sessionAuth";
 import { Champion } from "@/types/champion";
 
 export type ItemType = "skin" | "champion" | "icon"
@@ -67,6 +68,8 @@ export const confirmPurchase = createAsyncThunk<
     newInventoryItem: SkinItem | Champion | { id: string };
     coin: Coin;
     price: number;
+    BE: number;
+    RP: number;
   },
   { coin: Coin, price: number },
   {
@@ -75,7 +78,7 @@ export const confirmPurchase = createAsyncThunk<
   }
 >(
   "purchase/confirm",
-  async ({ coin, price }, { getState, rejectWithValue }) => {
+  async ({ coin }, { getState, rejectWithValue }) => {
     const token = localStorage.getItem("token");
     const state = getState() as RootState;
     if (state.auth.offline) return rejectWithValue("offline");
@@ -85,10 +88,10 @@ export const confirmPurchase = createAsyncThunk<
 
     const body =
       itemToBuy.type === "champion"
-        ? { userId: token, championId: itemToBuy.id, coin, price }
+        ? { championId: itemToBuy.id, coin }
         : itemToBuy.type === "icon"
-          ? { userId: token, iconId: itemToBuy.id, coin, price }
-          : { userId: token, skinId: itemToBuy.id, price, coin };
+          ? { iconId: itemToBuy.id, coin }
+          : { skinId: itemToBuy.id, coin };
     const apiRoute =
       itemToBuy.type === "champion"
         ? "/api/v1/store/champion"
@@ -100,21 +103,30 @@ export const confirmPurchase = createAsyncThunk<
     try {
       const response = await fetch(`${API_URL}${apiRoute}`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: sessionHeaders(token),
         body: JSON.stringify(body),
       });
       if (!response.ok) {
-        const errorBody = await response.text();
-        console.log(errorBody)
-        throw new Error("Failed to buy item");
+        let message = "Failed to buy item";
+        try {
+          const errorBody = await response.json();
+          if (errorBody?.error) message = String(errorBody.error);
+        } catch {
+          message = "Failed to buy item";
+        }
+        return rejectWithValue(message);
       }
 
       const data = await response.json();
       return {
         type: itemToBuy.type,
-        newInventoryItem: data,
-        coin,
-        price,
+        newInventoryItem: itemToBuy.type === "skin"
+          ? { id: data.id, purchaseDate: data.purchaseDate }
+          : { id: data.id },
+        coin: data.coin,
+        price: data.price,
+        BE: data.BE,
+        RP: data.RP,
       };
     } catch (error) {
       return rejectWithValue(error as string || "Error en la transacción");

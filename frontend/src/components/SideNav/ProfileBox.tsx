@@ -86,7 +86,6 @@ const ProfileBox = ({ updateSideNav, userState }: ProfileBoxProps) => {
 
   const handleLogout = () => {
     audioEngine.stopMusic();
-    localStorage.removeItem("token");
     localStorage.setItem("explicit-logout", "true")
     logout();
   };

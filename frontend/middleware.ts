@@ -67,34 +67,12 @@ export function middleware(request: NextRequest, event: NextFetchEvent) {
     event.waitUntil(logConnection(request, apiUrl));
   }
 
-  const token =
-    request.cookies.get("token")?.value ||
-    request.headers.get("authorization")?.replace("Bearer ", "");
+  const token = request.cookies.get("token")?.value;
+  const isAuthPage = path.startsWith("/login") || path.startsWith("/register");
 
-  const isAuthPage =
-    request.nextUrl.pathname.startsWith("/login") ||
-    request.nextUrl.pathname.startsWith("/register");
-  const isDashboardPage = request.nextUrl.pathname.startsWith("/dashboard");
-  //const isRootPage = request.nextUrl.pathname === "/";
-
-  // Si no hay token y está intentando acceder al dashboard
-  if (!token && isDashboardPage) {
-    return NextResponse.redirect(new URL("/login", request.url));
-  }
-
-  // Si hay token y está en páginas de auth
   if (token && isAuthPage) {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
+    return NextResponse.redirect(new URL("/league", request.url));
   }
-
-  // Si está en la página raíz, redirigir según autenticación
-  /*if (isRootPage) {
-    if (token) {
-      return NextResponse.redirect(new URL("/dashboard", request.url));
-    } else {
-      return NextResponse.redirect(new URL("/login", request.url));
-    }
-  }*/
 
   return NextResponse.next();
 }

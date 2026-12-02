@@ -3,6 +3,7 @@ import { createSelector } from "reselect";
 import { confirmPurchase } from "@/redux/slices/purchaseSlice";
 import { hydrateGuestSnapshot, syncSession } from "@/redux/slices/authSlice";
 import type { UserSkin } from "@/types/user"
+import { sessionHeaders } from "@/utils/sessionAuth";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -16,8 +17,7 @@ export const getUserSkins = createAsyncThunk<
     try {
       const response = await fetch(`${API_URL}/api/v1/user/skin-collection`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userID: token }),
+        headers: sessionHeaders(token),
       });
 
       if (!response.ok) {

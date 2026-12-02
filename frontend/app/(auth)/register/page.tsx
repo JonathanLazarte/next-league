@@ -28,7 +28,7 @@ export default function Register() {
       userName: Yup.string()
         .required(t("common.required"))
         .min(6, t("common.minLength")),
-      password: Yup.string().required(t("common.required")),
+      password: Yup.string().required(t("common.required")).min(8, t("auth.passwordMin")),
     });
   const onSubmit = async (values: UserCredentials) => {
     setErrorMessage(null);

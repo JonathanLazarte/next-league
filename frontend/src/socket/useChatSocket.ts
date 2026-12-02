@@ -5,14 +5,23 @@ import type { Message } from '@/types/chat';
 
 
 export const useChatSocket = (socket: Socket | undefined) => {
-  const { addMessage } = useChat();
+  const { addMessage, setTyping } = useChat();
 
   useEffect(() => {
     if (!socket) return
-    socket.on("chat-message", (msg: Message) => {
+    const onMessage = (msg: Message) => {
       addMessage(msg);
-    });
-    return () => { socket.off("chat-message"); }
-  }, [addMessage, socket]);
+    };
+    const onTyping = ({ from, isTyping }: { from?: string; isTyping?: boolean }) => {
+      if (!from) return;
+      setTyping({ id: from, isTyping: Boolean(isTyping) });
+    };
+    socket.on("chat-message", onMessage);
+    socket.on("typing", onTyping);
+    return () => {
+      socket.off("chat-message", onMessage);
+      socket.off("typing", onTyping);
+    };
+  }, [addMessage, setTyping, socket]);
 
 }

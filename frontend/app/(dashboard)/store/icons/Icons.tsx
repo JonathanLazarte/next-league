@@ -11,6 +11,7 @@ import { useI18n } from "@/hooks/useI18n";
 import { STORE_SORT_OPTIONS } from "@/utils/constants";
 import type { SortOptionsValues } from "@/types/ui";
 
+// La compra cobra la tabla de backend/models/catalogPrices.js. Esta copia solo pinta la tienda.
 const PRICE_BY_RARITY: Record<number, { rp: number; be: number }> = {
   0: { rp: 250, be: 1500 },
   1: { rp: 250, be: 1500 },

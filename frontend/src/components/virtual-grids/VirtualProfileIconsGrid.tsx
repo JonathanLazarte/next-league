@@ -30,19 +30,22 @@ function fold(value: string) {
 
 const CARD_REM = 9.2;
 const GAP_REM = 2;
-const PAD_REM = 3.6;
 const ROW_EXTRA_REM = 2.4;
 
 function rootRem() {
   return parseFloat(getComputedStyle(document.documentElement).fontSize) || 10;
 }
 
+function contentBoxWidth(element: HTMLElement) {
+  const style = getComputedStyle(element);
+  return element.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+}
+
 function columnCount(width: number) {
   const rem = rootRem();
   const gap = rem * GAP_REM;
   const card = rem * CARD_REM;
-  const padding = rem * PAD_REM;
-  return Math.max(1, Math.floor((width + gap - padding) / (card + gap)));
+  return Math.max(1, Math.floor((width + gap) / (card + gap)));
 }
 
 export default memo(function VirtualProfileIconsGrid({
@@ -54,6 +57,7 @@ export default memo(function VirtualProfileIconsGrid({
   onSelect,
   order = "recent",
   ownedIds,
+  className = "profile-icons-grid",
 }: {
   icons: ProfileIconRecord[];
   sets: ProfileIconSet[];
@@ -63,21 +67,23 @@ export default memo(function VirtualProfileIconsGrid({
   onSelect: (id: number) => void;
   order?: "recent" | "name";
   ownedIds?: ReadonlySet<number>;
+  className?: string;
 }) {
   const { t } = useI18n();
   const parentRef = useRef<HTMLDivElement>(null);
   const [columns, setColumns] = useState<number>();
 
-  const measureColumns = useCallback((width: number) => {
-    const contentWidth = parentRef.current?.clientWidth || width;
-    if (contentWidth < 8) return;
-    const next = columnCount(contentWidth);
+  const measureColumns = useCallback(() => {
+    const element = parentRef.current;
+    if (!element) return;
+    const width = contentBoxWidth(element);
+    if (width < 8) return;
+    const next = columnCount(width);
     setColumns((current) => (current === next ? current : next));
   }, []);
 
   useLayoutEffect(() => {
-    if (!parentRef.current) return;
-    measureColumns(parentRef.current.clientWidth);
+    measureColumns();
   }, [measureColumns]);
 
   useResizeObserver(parentRef, measureColumns);
@@ -154,7 +160,7 @@ export default memo(function VirtualProfileIconsGrid({
   }
 
   return (
-    <div ref={parentRef} className="profile-icons-grid">
+    <div ref={parentRef} className={className}>
       {columns && rows.length === 0 && <p className="identity-status">{t("profile.empty")}</p>}
       <div style={{ height: rowVirtualizer.getTotalSize(), width: "100%", position: "relative" }}>
         {rowVirtualizer.getVirtualItems().map((virtualRow) => {

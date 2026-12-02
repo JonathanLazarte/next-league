@@ -1,8 +1,17 @@
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { database } from "../db.js";
+import { hashToken, sessionIsActive, sessionRecord } from "./session.js";
+import { checkPassword, hashPassword, isPasswordHash, passwordLengthError } from "./password.js";
 
 const dataBase = database;
 const usersCollection = dataBase.collection("users");
+const sessionsCollection = dataBase.collection("sessions");
+
+function publicAccount(user) {
+  if (!user) return user;
+  const { password: _password, ...rest } = user;
+  return rest;
+}
 
 const STARTER_ICON_IDS = ["5909", "29", "23", "7", "18", "20"];
 
@@ -53,6 +62,8 @@ export class authModel {
     if (!userName || !password) {
       return { success: false, error: "Usuario y contraseña son obligatorios" };
     }
+    const lengthError = passwordLengthError(password);
+    if (lengthError) return { success: false, error: lengthError };
 
     const foundUser = await usersCollection.findOne({ userName });
 
@@ -63,13 +74,13 @@ export class authModel {
       }
     }
 
-    const account = newAccount({ userName, password });
+    const account = newAccount({ userName, password: await hashPassword(password) });
     await usersCollection.insertOne(account);
-    const { password: _password, ...publicUser } = account;
+    const token = await authModel.issueSession(account.id);
 
     return {
       success: true,
-      data: { ...publicUser, token: account.id }
+      data: { user: publicAccount(account), token }
     };
   }
 
@@ -89,33 +100,80 @@ export class authModel {
           "tus credenciales de inicio de sesión no coinciden con una cuenta en nuestro sistema",
       };
     }
-    const verifyPassword = (inputPassword, userPassword) =>
-      inputPassword === userPassword;
-    // Verificar contraseña
-    const isPasswordValid = await verifyPassword(password, user.password); // Función ficticia
-    if (!isPasswordValid) {
+    const passwordCheck = await checkPassword(password, user.password);
+    if (!passwordCheck.ok) {
       return {
         success: false,
         error:
           "tus credenciales de inicio de sesión no coinciden con una cuenta en nuestro sistema",
       };
     }
-    const generateToken = (inputUser) => inputUser.id;
-    // Si todo es correcto
+    if (passwordCheck.upgrade) {
+      await usersCollection.updateOne(
+        { id: user.id },
+        { $set: { password: await hashPassword(password) } },
+      );
+    }
+    const token = await authModel.issueSession(user.id);
     return {
       success: true,
       data: {
-        user: user,
-        token: generateToken(user), // mocked function para generar token
+        user: publicAccount(user),
+        token,
       },
     };
   }
 
+  static async enterGuest() {
+    const user = await usersCollection.findOne(
+      { userName: "Invitado" },
+      { projection: { pokemon: 0, items: 0 } },
+    );
+    if (!user) {
+      return { success: false, error: "La cuenta de invitado no está disponible" };
+    }
+    if (!isPasswordHash(user.password)) {
+      const retired = randomBytes(24).toString("base64url");
+      await usersCollection.updateOne(
+        { id: user.id },
+        { $set: { password: await hashPassword(retired) } },
+      );
+    }
+    const token = await authModel.issueSession(user.id);
+    return { success: true, data: { user: publicAccount(user), token } };
+  }
+
+  static async issueSession(userId) {
+    const issued = sessionRecord(userId);
+    await sessionsCollection.insertOne(issued.document);
+    return issued.token;
+  }
+
+  static async findSession(token) {
+    if (!token || typeof token !== "string") return null;
+    const document = await sessionsCollection.findOne({ tokenHash: hashToken(token) });
+    if (!sessionIsActive(document)) return null;
+    return { userId: document.userId };
+  }
+
+  static async revokeSession(token) {
+    if (!token || typeof token !== "string") return;
+    await sessionsCollection.deleteOne({ tokenHash: hashToken(token) });
+  }
+
   static async verifyToken({ token }) {
-    const user = await usersCollection.findOne({ id: token }, { projection: { pokemon: 0, items: 0 } })
+    const session = await authModel.findSession(token);
+    if (!session) return {
+      success: false,
+      error: "unauthorized"
+    }
+    const user = await usersCollection.findOne(
+      { id: session.userId },
+      { projection: { pokemon: 0, items: 0, password: 0 } },
+    )
     if (!user) return {
       success: false,
-      error: "Ningun usuario coincide con el token"
+      error: "unauthorized"
     }
     return {
       success: true,

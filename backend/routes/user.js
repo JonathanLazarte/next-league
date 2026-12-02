@@ -1,7 +1,10 @@
 import { Router } from 'express'
 import { userController } from '../controllers/user.js'
+import { requireSession } from '../middlewares/requireSession.js'
 
 export const userRouter = Router()
+
+userRouter.use(requireSession)
 
 userRouter.post('/', userController.getUserData)
 

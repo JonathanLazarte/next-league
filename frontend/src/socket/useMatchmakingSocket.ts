@@ -1,30 +1,54 @@
 import { useEffect } from 'react'
 import type { Socket } from 'socket.io-client'
-import { useMatchmaking } from '@/hooks/useMatchmaking'
+import { useAppDispatch, useAppSelector } from '@/hooks/hooks'
+import {
+  leaveParty,
+  removePartyMember,
+  setParty,
+  setPartyMembers,
+  setQueueStatus,
+} from '@/redux/slices/matchmakingSlice'
+import type { PartyMember } from '@/redux/slices/matchmakingSlice'
 
 export function useMatchmakingSocket(socket: Socket | null) {
-  const { setParty, setQueueStatus } = useMatchmaking()
+  const dispatch = useAppDispatch()
+  const userId = useAppSelector((state) => state.user.id)
 
   useEffect(() => {
-    if (!socket) return;
+    if (!socket) return
 
-    socket.on('party:set', ({ queue, partyOwner, partyId }) => {
-      setParty({ queue, partyOwner, partyId })
-    })
+    const onParty = (payload: { queue: string; partyOwner: PartyMember; partyId: string }) => {
+      dispatch(setParty(payload))
+    }
+    const onLeft = ({ player }: { player?: PartyMember }) => {
+      if (!player?.userId || player.userId === userId) {
+        dispatch(leaveParty())
+        return
+      }
+      dispatch(removePartyMember(player.userId))
+    }
+    const onJoined = ({ player }: { player: PartyMember }) => {
+      dispatch(setPartyMembers(player))
+    }
+    const onClosed = () => {
+      dispatch(leaveParty())
+    }
+    const onQueue = (payload: { status: "idle" | "searching"; startedAt: number; estimatedTime: number }) => {
+      dispatch(setQueueStatus(payload))
+    }
 
-    socket.on('party:player-left', ({ player }) => {
-      alert("aviso de jugador fuera")
-      //leaveParty()
-    })
-
-    socket.on('queue:updated', ({ status, startedAt, estimatedTime }) => {
-      setQueueStatus({ status, startedAt, estimatedTime })
-    })
+    socket.on('party:set', onParty)
+    socket.on('party:player-left', onLeft)
+    socket.on('party:player-joined', onJoined)
+    socket.on('party:closed', onClosed)
+    socket.on('queue:updated', onQueue)
 
     return () => {
-      socket.off('party:set');
-      socket.off('queue:updated')
+      socket.off('party:set', onParty)
+      socket.off('party:player-left', onLeft)
+      socket.off('party:player-joined', onJoined)
+      socket.off('party:closed', onClosed)
+      socket.off('queue:updated', onQueue)
     }
-  }, [socket])
-
+  }, [socket, dispatch, userId])
 }

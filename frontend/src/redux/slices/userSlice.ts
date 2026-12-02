@@ -1,8 +1,9 @@
 import { createSlice, PayloadAction, createSelector, createAsyncThunk } from "@reduxjs/toolkit";
-import { hydrateGuestSnapshot, loginUser, registerUser, syncSession, verifyToken } from "@/redux/slices/authSlice";
+import { hydrateGuestSnapshot, loginGuest, loginUser, registerUser, syncSession, verifyToken } from "@/redux/slices/authSlice";
 import { confirmPurchase } from '@/redux/slices/purchaseSlice'
 import { RootState } from '@/redux/store'
 import type { User, DatabaseUser } from "@/types/user";
+import { sessionHeaders } from "@/utils/sessionAuth";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -12,12 +13,6 @@ export interface Rank {
   points: number;
 }
 
-interface PurchasePayload {
-  coin: Coin,
-  price: number,
-  newInventoryItem: Record<string, unknown>,
-  type: string
-}
 export type Coin = "RP" | "BE";
 
 export interface UserState {
@@ -77,8 +72,7 @@ export const fetchUser = createAsyncThunk<
     try {
       const response = await fetch(`${API_URL}/api/v1/user`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token: token }),
+        headers: sessionHeaders(token),
       })
       if (!response.ok) {
         throw new Error('No se pudo obtener el usuario')
@@ -113,10 +107,11 @@ export const saveIdentity = createAsyncThunk<
       return identity;
     }
     try {
+      const sessionToken = localStorage.getItem("token");
       const response = await fetch(`${API_URL}/api/v1/user/save-identity`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId, ...identity }),
+        headers: sessionHeaders(sessionToken),
+        body: JSON.stringify(identity),
       });
       if (!response.ok) return rejectWithValue("fetch failed");
       return identity;
@@ -126,7 +121,7 @@ export const saveIdentity = createAsyncThunk<
   },
 );
 
-const applyAccount = (state: UserState, user: User) => {
+const applyAccount = (state: UserState, user: User, sessionToken?: string) => {
   state.userName = user.userName;
   state.id = user.id;
   state.alias = user.alias || user.userName;
@@ -142,7 +137,8 @@ const applyAccount = (state: UserState, user: User) => {
   state.profile_border = user.profile_border ?? "";
   state.profile_title = user.profile_title ?? "";
   state.rank = user.rank;
-  state.token = user.token || user.id;
+  if (sessionToken) state.token = sessionToken;
+  else if (user.token) state.token = user.token;
   state.loading = false;
 };
 
@@ -153,26 +149,6 @@ const applyIdentity = (state: UserState, identity: ProfileIdentity) => {
   state.profile_banner = identity.profile_banner;
   state.profile_border = identity.profile_border;
 };
-
-const updateUserFields = (state: User, action: PayloadAction<User>) => {
-  const { payload } = action;
-  state.userName = payload.userName;
-  state.id = payload.id;
-  state.alias = payload.userName;
-  state.tag = payload.tag;
-  state.title = payload.title;
-  state.level = payload.level;
-  state.EXP = payload.EXP;
-  state.BE = payload.BE;
-  state.RP = payload.RP;
-  state.profile_icon = payload.profile_icon;
-  state.profile_background = payload.profile_background;
-  state.profile_banner = payload.profile_banner ?? "";
-  state.profile_border = payload.profile_border ?? "";
-  state.profile_title = payload.profile_title ?? "";
-  state.rank = payload.rank;
-}
-
 
 const userSlice = createSlice({
   name: "user",
@@ -210,24 +186,27 @@ const userSlice = createSlice({
         Object.assign(state, action.payload)
         state.loading = false
       })
-      .addCase(loginUser.fulfilled, (state, action: PayloadAction<User>) => {
-        updateUserFields(state, action)
+      .addCase(loginUser.fulfilled, (state, action) => {
+        applyAccount(state, action.payload.user, action.payload.token);
+      })
+      .addCase(loginGuest.fulfilled, (state, action) => {
+        applyAccount(state, action.payload.user, action.payload.token);
       })
       .addCase(registerUser.fulfilled, (state, action) => {
-        updateUserFields(state, action)
+        applyAccount(state, action.payload.user, action.payload.token);
       })
       .addCase(verifyToken.fulfilled, (state, action: PayloadAction<{ token: string, user: User }>) => {
-        applyAccount(state, action.payload.user);
+        applyAccount(state, action.payload.user, action.payload.token);
       })
       .addCase(syncSession.fulfilled, (state, action) => {
-        applyAccount(state, action.payload.user);
+        applyAccount(state, action.payload.user, action.payload.token);
       })
       .addCase(hydrateGuestSnapshot, (state, action) => {
         applyAccount(state, action.payload.user);
       })
-      .addCase(confirmPurchase.fulfilled, (state, action: PayloadAction<PurchasePayload>) => {
-        const { coin, price } = action.payload
-        state[coin] = state[coin] - price;
+      .addCase(confirmPurchase.fulfilled, (state, action) => {
+        if (typeof action.payload.BE === "number") state.BE = action.payload.BE;
+        if (typeof action.payload.RP === "number") state.RP = action.payload.RP;
       })
       .addCase(saveIdentity.pending, (state, action) => {
         applyIdentity(state, action.meta.arg);

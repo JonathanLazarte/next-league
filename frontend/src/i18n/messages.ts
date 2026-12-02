@@ -23,6 +23,7 @@ const en = {
     customize: "Customize identity",
     title: "CUSTOMIZE IDENTITY",
     search: "Search",
+    showUnowned: "Show ones you don't own",
     all: "All",
     level: "Level",
     filters: {
@@ -98,6 +99,7 @@ const en = {
     loading: "Loading",
     signIn: "Sign-in",
     guest: "Guest",
+    passwordMin: "Password must be at least 8 characters",
   },
   buttons: {
     confirm: "CONFIRM",
@@ -326,6 +328,7 @@ const es = {
     customize: "Personalizar identidad",
     title: "PERSONALIZAR IDENTIDAD",
     search: "Buscar",
+    showUnowned: "Mostrar los que no tengas",
     all: "Todos",
     level: "Nivel",
     filters: {
@@ -401,6 +404,7 @@ const es = {
     loading: "Cargando",
     signIn: "Iniciar sesión",
     guest: "Invitado",
+    passwordMin: "La contraseña debe tener al menos 8 caracteres",
   },
   buttons: {
     confirm: "CONFIRMAR",

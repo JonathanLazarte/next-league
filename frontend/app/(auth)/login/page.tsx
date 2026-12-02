@@ -4,21 +4,19 @@ import "../auth.css";
 import { useEffect, memo, useState, useRef } from "react";
 import { useRouter } from "@/hooks/useRouter";
 import { useAuth } from "@/hooks/useAuth";
-import { setUser } from "@/redux/slices/userSlice";
 import { clearError } from "@/redux/slices/authSlice";
 import { useFormik } from "formik";
 import { FaArrowRight } from "react-icons/fa";
 import Image from "next/image";
 import { FaUser, FaKeyboard } from "react-icons/fa";
 import BackendStatusBanner from "@/components/BackendFallback/BackendStatusBanner";
-import type { User } from '@/types/user'
 import * as Yup from "yup";
 import { useI18n } from "@/hooks/useI18n";
 
 export default memo(function Login() {
   const router = useRouter();
   const tabRefs = useRef<HTMLDivElement[]>([]);
-  const { loading, error, login } = useAuth();
+  const { loading, error, login, loginAsGuest } = useAuth();
   const { t } = useI18n();
   const [loginOptionSelected, setLoginOptionSelected] = useState("login");
   const tabs = ["login", "guest"];
@@ -49,19 +47,14 @@ export default memo(function Login() {
 
   const onSubmit = async (values: { userName: string, password: string }) => {
     try {
-      const result = await
-        login({
-          userName:
-            loginOptionSelected === "login" ? values.userName : "Invitado",
-          password:
-            loginOptionSelected === "login"
-              ? values.password
-              : "guestpassword123",
+      if (loginOptionSelected === "guest") {
+        await loginAsGuest().unwrap();
+      } else {
+        await login({
+          userName: values.userName,
+          password: values.password,
         }).unwrap();
-      // Si el login es exitoso, también actualizar el user slice
-      if (result.profile_icon) setUser(result);
-
-      // Redirigir al dashboard
+      }
     } catch (error) {
       // El error ya está manejado por el slice
       console.error("Login failed:", error);

@@ -2,11 +2,9 @@
 
 import { createPortal } from "react-dom";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { useVirtualizer } from "@tanstack/react-virtual";
 import { useI18n } from "@/hooks/useI18n";
 import { useUser } from "@/hooks/useUser";
 import { useSound } from "@/hooks/useSound";
-import { useResizeObserver } from "@/hooks/useResizeObserver";
 import { useProfileIcons } from "@/hooks/useProfileIcons";
 import VirtualProfileIconsGrid from "@/components/virtual-grids/VirtualProfileIconsGrid";
 import {
@@ -15,7 +13,6 @@ import {
   useProfileTitles,
   type ProfileBanner,
   type ProfileBorder,
-  type ProfileTitle,
   type ProfileTitleGroup,
 } from "@/hooks/useProfileCatalog";
 import { RESOURCES_URL } from "@/utils/constants";
@@ -52,13 +49,11 @@ const ICON_FILTERS = [
   { value: "level", label: "profile.filters.level" },
 ] as const;
 
+const DEFAULT_BANNER_ID = "1:default.png";
+const DEFAULT_BANNER_SRC = "/bannerskins/default.png";
+
 function fold(value: string) {
   return value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
-}
-
-function columnsFor(width: number, cellRem: number) {
-  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 10;
-  return Math.max(1, Math.floor(width / (rem * cellRem)));
 }
 
 interface ProfileIdentityModalProps {
@@ -85,6 +80,7 @@ export default function ProfileIdentityModal({ open, onClose }: ProfileIdentityM
   const [tab, setTab] = useState<TabId>("icons");
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
+  const [showUnowned, setShowUnowned] = useState(true);
   const [wasOpen, setWasOpen] = useState(false);
   const [draft, setDraft] = useState<IdentityDraft>({
     icon: "",
@@ -111,6 +107,7 @@ export default function ProfileIdentityModal({ open, onClose }: ProfileIdentityM
       setTab("icons");
       setQuery("");
       setFilter("all");
+      setShowUnowned(true);
     }
   }
 
@@ -174,24 +171,26 @@ export default function ProfileIdentityModal({ open, onClose }: ProfileIdentityM
         onMouseDown={(event) => event.stopPropagation()}
       >
         <CloseButton label={t("common.close")} onClose={commit} />
-        <aside
-          className="identity-preview"
-          style={bannerSrc ? {
-            backgroundImage: `url("${bannerSrc}")`,
-          } : undefined}
-        >
-          <div className={borderSrc ? "identity-preview-portrait has-border" : "identity-preview-portrait"}>
-            <img
-              className="identity-preview-icon"
-              src={`${RESOURCES_URL}/profileicon/${draft.icon || profileIcon || 5}.png`}
-              alt=""
-            />
-            {borderSrc && (
-              <img className="identity-preview-border" src={`/profile-borders/${borderSrc}`} alt="" />
-            )}
+        <aside className="identity-preview">
+          <img
+            className="identity-preview-banner"
+            src={bannerSrc || DEFAULT_BANNER_SRC}
+            alt=""
+          />
+          <div className="identity-preview-copy">
+            <div className={borderSrc ? "identity-preview-portrait has-border" : "identity-preview-portrait"}>
+              <img
+                className="identity-preview-icon"
+                src={`${RESOURCES_URL}/profileicon/${draft.icon || profileIcon || 5}.png`}
+                alt=""
+              />
+              {borderSrc && (
+                <img className="identity-preview-border" src={`/profile-borders/${borderSrc}`} alt="" />
+              )}
+            </div>
+            <h2 className="identity-preview-name">{alias}</h2>
+            <p className="identity-preview-title">{titleLabel}</p>
           </div>
-          <h2 className="identity-preview-name">{alias}</h2>
-          <p className="identity-preview-title">{titleLabel}</p>
         </aside>
         <section className="identity-main">
           <h1 className="identity-heading">{t("profile.title")}</h1>
@@ -209,7 +208,7 @@ export default function ProfileIdentityModal({ open, onClose }: ProfileIdentityM
               </button>
             ))}
           </div>
-          <div className="identity-toolbar">
+          <div className={tab === "banners" ? "identity-toolbar is-banners" : "identity-toolbar"}>
             <SearchField
               className="is-toolbar"
               value={query}
@@ -223,6 +222,20 @@ export default function ProfileIdentityModal({ open, onClose }: ProfileIdentityM
                 onChange={setFilter}
                 className="identity-filter"
               />
+            )}
+            {tab === "banners" && (
+              <button
+                type="button"
+                className={showUnowned ? "identity-unowned is-on" : "identity-unowned"}
+                role="checkbox"
+                aria-checked={showUnowned}
+                onClick={() => setShowUnowned((current) => !current)}
+              >
+                <span className="identity-unowned-box" aria-hidden="true">
+                  {showUnowned && <span className="identity-unowned-mark" />}
+                </span>
+                {t("profile.showUnowned")}
+              </button>
             )}
           </div>
           <div className="identity-stage">
@@ -238,6 +251,7 @@ export default function ProfileIdentityModal({ open, onClose }: ProfileIdentityM
               >
                 {iconsQuery.data && (
                   <VirtualProfileIconsGrid
+                    className="identity-icons-grid"
                     icons={iconsQuery.data.icons}
                     sets={iconsQuery.data.sets}
                     query={query}
@@ -307,6 +321,7 @@ export default function ProfileIdentityModal({ open, onClose }: ProfileIdentityM
                     banners={bannersQuery.data.banners}
                     query={query}
                     selectedId={draft.banner}
+                    showUnowned={showUnowned}
                     emptyLabel={t("profile.emptyResults")}
                     onSelect={(bannerId) => choose({ banner: bannerId })}
                   />
@@ -373,12 +388,6 @@ function CloseButton({ onClose, label }: { onClose: () => void; label: string })
   );
 }
 
-interface TitleRow {
-  type: "header" | "titles";
-  label?: string;
-  titles?: ProfileTitle[];
-}
-
 const TitleGrid = memo(function TitleGrid({
   groups,
   query,
@@ -394,42 +403,17 @@ const TitleGrid = memo(function TitleGrid({
   emptyLabel: string;
   onSelect: (id: string, name: string) => void;
 }) {
-  const parentRef = useRef<HTMLDivElement>(null);
-  const [columns, setColumns] = useState(2);
-  const rows = useMemo(() => {
+  const visible = useMemo(() => {
     const folded = fold(query.trim());
-    const result: TitleRow[] = [];
-    for (const group of groups) {
+    return groups.flatMap((group) => {
       const groupMatches = folded && fold(group.name).includes(folded);
       const titles = group.titles.filter((item) => !folded || groupMatches || fold(item.name).includes(folded));
-      if (titles.length === 0) continue;
-      result.push({ type: "header", label: group.name });
-      for (let index = 0; index < titles.length; index += columns) {
-        result.push({ type: "titles", titles: titles.slice(index, index + columns) });
-      }
-    }
-    return result;
-  }, [groups, query, columns]);
-
-  useEffect(() => {
-    parentRef.current?.scrollTo({ top: 0 });
-  }, [query]);
-
-  const handleResize = useCallback((width: number) => {
-    const next = columnsFor(width, 28);
-    setColumns((current) => (current === next ? current : next));
-  }, []);
-  useResizeObserver(parentRef, handleResize);
-
-  const rowVirtualizer = useVirtualizer({
-    count: rows.length,
-    getScrollElement: () => parentRef.current,
-    estimateSize: (index) => (rows[index]?.type === "header" ? 36 : 52),
-    overscan: 8,
-  });
+      return titles.length === 0 ? [] : [{ name: group.name, titles }];
+    });
+  }, [groups, query]);
 
   return (
-    <div className="identity-grid" ref={parentRef}>
+    <div className="identity-titles-grid">
       <button
         type="button"
         className={selectedId ? "identity-title identity-title-none" : "identity-title identity-title-none is-selected"}
@@ -438,44 +422,24 @@ const TitleGrid = memo(function TitleGrid({
       >
         {noneLabel}
       </button>
-      {rows.length === 0 ? <p className="identity-status">{emptyLabel}</p> : (
-        <div style={{ height: rowVirtualizer.getTotalSize(), position: "relative" }}>
-          {rowVirtualizer.getVirtualItems().map((virtualRow) => {
-            const row = rows[virtualRow.index];
-            return (
-              <div
-                key={virtualRow.key}
-                data-index={virtualRow.index}
-                ref={rowVirtualizer.measureElement}
-                style={{
-                  position: "absolute",
-                  top: 0,
-                  left: 0,
-                  width: "100%",
-                  transform: `translateY(${virtualRow.start}px)`,
-                }}
+      {visible.length === 0 ? <p className="identity-status">{emptyLabel}</p> : visible.map((group) => (
+        <section key={group.name}>
+          <div className="identity-year">{group.name}</div>
+          <div className="identity-title-row">
+            {group.titles.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={item.id === selectedId ? "identity-title is-selected" : "identity-title"}
+                aria-pressed={item.id === selectedId}
+                onClick={() => onSelect(item.id, item.name)}
               >
-                {row.type === "header" && <div className="identity-year">{row.label}</div>}
-                {row.type === "titles" && (
-                  <div className="identity-title-row" style={{ ["--cols" as string]: columns }}>
-                    {row.titles?.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        className={item.id === selectedId ? "identity-title is-selected" : "identity-title"}
-                        aria-pressed={item.id === selectedId}
-                        onClick={() => onSelect(item.id, item.name)}
-                      >
-                        {item.name}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
+                {item.name}
+              </button>
+            ))}
+          </div>
+        </section>
+      ))}
     </div>
   );
 });
@@ -504,7 +468,7 @@ const BorderGrid = memo(function BorderGrid({
   if (filtered.length === 0) return <p className="identity-status">{emptyLabel}</p>;
 
   return (
-    <div className="identity-grid">
+    <div className="identity-borders-grid">
       <div className="identity-border-row">
         {filtered.map((border) => (
           <button
@@ -524,93 +488,67 @@ const BorderGrid = memo(function BorderGrid({
   );
 });
 
-interface BannerRow {
-  banners: ProfileBanner[];
+function bannerOwned(id: string, selectedId: string) {
+  return id === DEFAULT_BANNER_ID || id === selectedId;
 }
 
 const BannerGrid = memo(function BannerGrid({
   banners,
   query,
   selectedId,
+  showUnowned,
   emptyLabel,
   onSelect,
 }: {
   banners: ProfileBanner[];
   query: string;
   selectedId: string;
+  showUnowned: boolean;
   emptyLabel: string;
   onSelect: (id: string) => void;
 }) {
-  const parentRef = useRef<HTMLDivElement>(null);
-  const [columns, setColumns] = useState(4);
   const filtered = useMemo(() => {
     const folded = fold(query.trim());
-    if (!folded) return banners;
-    return banners.filter((banner) => fold(banner.name).includes(folded));
-  }, [banners, query]);
-  const rows = useMemo(() => {
-    const result: BannerRow[] = [];
-    for (let index = 0; index < filtered.length; index += columns) {
-      result.push({ banners: filtered.slice(index, index + columns) });
-    }
-    return result;
-  }, [filtered, columns]);
+    return banners.filter((banner) => {
+      if (!showUnowned && !bannerOwned(banner.id, selectedId)) return false;
+      return !folded || fold(banner.name).includes(folded);
+    });
+  }, [banners, query, selectedId, showUnowned]);
 
-  useEffect(() => {
-    parentRef.current?.scrollTo({ top: 0 });
-  }, [query]);
-
-  const handleResize = useCallback((width: number) => {
-    const next = columnsFor(width, 16);
-    setColumns((current) => (current === next ? current : next));
-  }, []);
-  useResizeObserver(parentRef, handleResize);
-
-  const rowVirtualizer = useVirtualizer({
-    count: rows.length,
-    getScrollElement: () => parentRef.current,
-    estimateSize: () => 230,
-    overscan: 4,
-  });
-
-  if (rows.length === 0) return <p className="identity-status">{emptyLabel}</p>;
+  if (filtered.length === 0) return <p className="identity-status">{emptyLabel}</p>;
 
   return (
-    <div className="identity-grid" ref={parentRef}>
-      <div style={{ height: rowVirtualizer.getTotalSize(), position: "relative" }}>
-        {rowVirtualizer.getVirtualItems().map((virtualRow) => {
-          const row = rows[virtualRow.index];
+    <div className="identity-banners-grid">
+      <div className="identity-banner-row">
+        {filtered.map((banner) => {
+          const owned = bannerOwned(banner.id, selectedId);
           return (
-            <div
-              key={virtualRow.key}
-              data-index={virtualRow.index}
-              ref={rowVirtualizer.measureElement}
-              style={{
-                position: "absolute",
-                top: 0,
-                left: 0,
-                width: "100%",
-                transform: `translateY(${virtualRow.start}px)`,
-              }}
+            <button
+              key={banner.id}
+              type="button"
+              className={banner.id === selectedId ? "identity-banner is-selected" : "identity-banner"}
+              aria-pressed={banner.id === selectedId}
+              onClick={() => onSelect(banner.id)}
             >
-              <div className="identity-banner-row" style={{ ["--cols" as string]: columns }}>
-                {row.banners.map((banner) => (
-                  <button
-                    key={banner.id}
-                    type="button"
-                    className={banner.id === selectedId ? "identity-banner is-selected" : "identity-banner"}
-                    aria-pressed={banner.id === selectedId}
-                    onClick={() => onSelect(banner.id)}
-                  >
-                    <img src={banner.src} alt="" draggable={false} loading="lazy" decoding="async" />
-                    <span>{banner.name}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
+              <span className="identity-banner-art">
+                <img src={banner.src} alt="" draggable={false} loading="lazy" decoding="async" />
+                {!owned && <BannerLock />}
+              </span>
+              <div className="identity-banner-name">{banner.name}</div>
+            </button>
           );
         })}
       </div>
     </div>
   );
 });
+
+function BannerLock() {
+  return (
+    <svg className="identity-banner-lock" viewBox="0 0 24 32" aria-hidden="true">
+      <path d="M7 14V8a5 5 0 0 1 10 0v6h-2V8a3 3 0 0 0-6 0v6H7Z" fill="#725923" />
+      <path d="M4 14h16v12l-8 5-8-5V14Z" fill="#725923" />
+      <path d="M12 18.2a1.7 1.7 0 0 0-.9 3.1V24h1.8v-2.7a1.7 1.7 0 0 0-.9-3.1Z" fill="#100e11" />
+    </svg>
+  );
+}

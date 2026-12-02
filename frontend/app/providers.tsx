@@ -5,11 +5,12 @@ import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import { useState, useEffect, useRef } from "react";
 import store from "@/redux/store";
 import { useRouter, usePathname } from "next/navigation";
-import { hydrateGuestSnapshot, syncSession, verifyToken } from "@/redux/slices/authSlice";
+import { hydrateGuestSnapshot, logout, syncSession, verifyToken } from "@/redux/slices/authSlice";
 import { setLanguage } from "@/redux/slices/settingsSlice";
 import { useAppSelector, useAppDispatch } from '@/hooks/hooks'
 import { LOCALE_STORAGE_KEY } from "@/hooks/useI18n";
-import { apiUnreachable, GUEST_ID, isServerDownMessage, readGuestSnapshot } from "@/data/guestSnapshot";
+import { apiUnreachable, isServerDownMessage, readGuestSnapshot } from "@/data/guestSnapshot";
+import { clearSessionCookie } from "@/utils/sessionAuth";
 import { useBackendStatus } from "@/hooks/useBackendStatus";
 
 
@@ -29,15 +30,17 @@ export const AuthProvider = ({ children }: { children: React.ReactElement}) => {
     const initAuth = async () => {
       const token = localStorage.getItem('token');
       const explicitLogout = localStorage.getItem('explicit-logout') === 'true';
-      const tokenToCheck = token || (!explicitLogout ? GUEST_ID : null);
 
-      if (tokenToCheck) {
-        const result = await dispatch(verifyToken(tokenToCheck));
+      if (token) {
+        const result = await dispatch(verifyToken(token));
         if (cancelled || initAttempt.current !== attempt) return;
         if (verifyToken.rejected.match(result) && isServerDownMessage(result.payload)) {
           dispatch(hydrateGuestSnapshot(readGuestSnapshot()));
         }
-      } else if (await apiUnreachable()) {
+      } else {
+        clearSessionCookie();
+      }
+      if (!token && !explicitLogout && await apiUnreachable()) {
         if (cancelled || initAttempt.current !== attempt) return;
         dispatch(hydrateGuestSnapshot(readGuestSnapshot()));
       }
@@ -66,16 +69,14 @@ export const AuthProvider = ({ children }: { children: React.ReactElement}) => {
       if (cancelled || running || stopped || !isOnline) return;
       running = true;
       const storedToken = localStorage.getItem("token");
-      const result = await dispatch(syncSession(storedToken || GUEST_ID));
+      if (!storedToken) return;
+      const result = await dispatch(syncSession(storedToken));
       running = false;
       if (cancelled) return;
       if (!syncSession.rejected.match(result) || result.payload !== "unauthorized") return;
 
-      if (storedToken && storedToken !== GUEST_ID) {
-        localStorage.removeItem("token");
-        return;
-      }
-
+      localStorage.removeItem("token");
+      dispatch(logout());
       stopped = true;
     };
 

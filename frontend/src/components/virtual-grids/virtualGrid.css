@@ -63,6 +63,8 @@
 
 .profile-icons-row {
     display: grid;
+    width: 100%;
+    min-width: 0;
     padding-bottom: 0.8rem;
 }
 
@@ -87,7 +89,7 @@
 .profile-icon.is-selected img.icon,
 .profile-icon:hover img.icon {
     outline: 2px solid var(--gold-two);
-    outline-offset: 2px;
+    outline-offset: -2px;
 }
 
 .profile-icon-gem {
