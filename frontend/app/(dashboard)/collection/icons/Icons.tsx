@@ -1,7 +1,7 @@
 "use client";
 
 import "./icons.css";
-import { memo, useMemo, useState } from "react";
+import { memo, useMemo, useState, useCallback } from "react";
 import CustomSelect from "@/components/CustomSelect/CustomSelect";
 import SearchField from "@/components/SearchField/SearchField";
 import VirtualProfileIconsGrid from "@/components/virtual-grids/VirtualProfileIconsGrid";
@@ -9,6 +9,7 @@ import { useProfileIcons } from "@/hooks/useProfileIcons";
 import { useUserIcons } from "@/hooks/useUserIcons";
 import { useUser } from "@/hooks/useUser";
 import { useI18n } from "@/hooks/useI18n";
+import CountUp from "@/components/CountUp/CountUp";
 
 const RARITY_GEM: Record<number, string> = {
   2: "/collection/rarity-gem-icons/epic.png",
@@ -37,6 +38,7 @@ export default memo(function CollectionIcons() {
   const [query, setQuery] = useState("");
   const [view, setView] = useState("collection");
   const [order, setOrder] = useState("recent");
+  const [pickedId, setPickedId] = useState<number | null>(null);
 
   const ownedIds = useMemo(() => new Set(userIcons.map((icon) => Number(icon.id))), [userIcons]);
   const ownedIcons = useMemo(
@@ -54,13 +56,21 @@ export default memo(function CollectionIcons() {
   }, [ownedIcons]);
 
   const visibleIcons = view === "collection" ? ownedIcons : (catalog.data?.icons ?? []);
+  const equippedId = profile_icon ? Number(profile_icon) : -1;
+  const selectedId = pickedId ?? equippedId;
+  const canSave = ownedIds.has(selectedId) && selectedId !== equippedId;
 
-  const equip = (iconId: number) => {
+  const selectIcon = useCallback((iconId: number) => {
     if (!ownedIds.has(iconId)) return;
+    setPickedId(iconId);
+  }, [ownedIds]);
+
+  const saveIcon = () => {
+    if (!canSave) return;
     const userId = id && id !== "guest-offline" ? id : token;
     void saveIdentity({
       userId,
-      profile_icon: String(iconId),
+      profile_icon: String(selectedId),
       title,
       profile_title: profile_title || "",
       profile_banner: profile_banner || "",
@@ -80,7 +90,7 @@ export default memo(function CollectionIcons() {
           </svg>
           <div className="maestry-etern-levels">
             <div className="amount-and-description">
-              <div className="amount">{ownedIcons.length}</div>
+              <CountUp className="amount" value={ownedIcons.length} />
               <div className="description">{t("collection.totalIcons")}</div>
             </div>
           </div>
@@ -118,8 +128,9 @@ export default memo(function CollectionIcons() {
       <div className="collection-icons-main">
         <button
           type="button"
-          className="collection-icons-save"
-          onClick={() => profile_icon && equip(Number(profile_icon))}
+          className={canSave ? "general-button collection-icons-save" : "general-button collection-icons-save disabled"}
+          disabled={!canSave}
+          onClick={saveIcon}
         >
           {t("buttons.save")}
         </button>
@@ -136,8 +147,8 @@ export default memo(function CollectionIcons() {
             filter="all"
             order={order === "name" ? "name" : "recent"}
             ownedIds={view === "all" ? ownedIds : undefined}
-            selectedId={profile_icon ? Number(profile_icon) : -1}
-            onSelect={equip}
+            selectedId={selectedId}
+            onSelect={selectIcon}
           />
         )}
       </div>

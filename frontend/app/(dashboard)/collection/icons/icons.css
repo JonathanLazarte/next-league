@@ -83,30 +83,15 @@
     flex-direction: column;
 }
 
-.collection-icons-save {
+.collection-icons .collection-icons-save {
     position: absolute;
     top: 0.4rem;
     right: 1.4rem;
     z-index: 2;
-    min-width: 12rem;
-    height: 3.4rem;
-    padding: 0 1.4rem;
-    border: 1px solid #785a28;
-    background: rgba(1, 10, 19, 0.9);
-    color: #c8aa6e;
-    font-family: Spiegel-Regular;
-    font-size: 1.35rem;
-    letter-spacing: 0.14em;
-    cursor: pointer;
-}
-
-.collection-icons-save:hover {
-    border-color: var(--gold-two);
-    color: var(--gold-one);
 }
 
 .collection-icons .identity-year {
-    padding-right: 15rem;
+    padding-right: 20rem;
 }
 
 .collection-icons .profile-icons-grid {

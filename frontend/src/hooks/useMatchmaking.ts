@@ -14,6 +14,11 @@ export function useMatchmaking() {
     socket.emit("party:create", { queue })
   }
 
+  const changePartyQueue = ({ queue }: { queue: Queue }) => {
+    if (offline || !socket) return;
+    socket.emit("party:queue", { queue })
+  }
+
   const quitParty = () => {
     dispatch(leaveParty())
     if (!socket) return;
@@ -40,6 +45,7 @@ export function useMatchmaking() {
 
     quitParty,
     createParty,
+    changePartyQueue,
     findMatch,
     cancelFindMatch
   };

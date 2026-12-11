@@ -36,12 +36,17 @@ export function useMatchmakingSocket(socket: Socket | null) {
     const onQueue = (payload: { status: "idle" | "searching"; startedAt: number; estimatedTime: number }) => {
       dispatch(setQueueStatus(payload))
     }
+    const onError = ({ error, scope, queue }: { error?: string; scope?: string; queue?: string }) => {
+      if (scope !== "queue" || error !== "missing" || !queue) return
+      socket.emit("party:create", { queue })
+    }
 
     socket.on('party:set', onParty)
     socket.on('party:player-left', onLeft)
     socket.on('party:player-joined', onJoined)
     socket.on('party:closed', onClosed)
     socket.on('queue:updated', onQueue)
+    socket.on('party:error', onError)
 
     return () => {
       socket.off('party:set', onParty)
@@ -49,6 +54,7 @@ export function useMatchmakingSocket(socket: Socket | null) {
       socket.off('party:player-joined', onJoined)
       socket.off('party:closed', onClosed)
       socket.off('queue:updated', onQueue)
+      socket.off('party:error', onError)
     }
   }, [socket, dispatch, userId])
 }

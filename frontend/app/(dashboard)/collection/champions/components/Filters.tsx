@@ -4,6 +4,7 @@ import SearchField from "@/components/SearchField/SearchField";
 import { ChampionGroupingOptionsValues, SortOptionsValues } from "@/types/ui";
 import { CHAMPION_SORT_OPTIONS, CHAMPION_GROUP_OPTIONS } from "@/utils/constants";
 import { useI18n } from "@/hooks/useI18n";
+import CountUp from "@/components/CountUp/CountUp";
 
 interface FiltersProps {
   setSearchKeys: React.Dispatch<React.SetStateAction<string>>;
@@ -59,11 +60,11 @@ export default function Filters({
                   </svg>
                     <div className="maestry-etern-levels">
                         <div className="amount-and-description">
-                            <div className="amount">0</div>
+                            <CountUp className="amount" value={300} />
                             <div className="description">{t("collection.totalMastery")}</div>
                         </div>
                         <div className="amount-and-description">
-                            <div className="amount">0</div>
+                            <CountUp className="amount" value={150} />
                             <div className="description">{t("collection.eternalsMilestones")}</div>
                         </div>
                     </div>

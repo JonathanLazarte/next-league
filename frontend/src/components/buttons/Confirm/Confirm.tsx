@@ -1,6 +1,7 @@
 "use client";
 
 import "./Confirm.css";
+import { useState } from "react";
 import { useSound } from "@/hooks/useSound";
 import { useI18n } from "@/hooks/useI18n";
 import { useMatchmaking } from "@/hooks/useMatchmaking";
@@ -20,6 +21,7 @@ export default function ConfirmButton({ confirmAction, backAction }: PlayButtonP
     "/general/confirm-button-cancel-click.mp3",
   );
   const { play: playConfirm } = useSound("/sfx/sfx-gameselect-button-confirm-click.ogg");
+  const [showDisabled, setShowDisabled] = useState(false);
 
   // Cancelar / Salir
   const handleCancel = () => {
@@ -60,13 +62,21 @@ export default function ConfirmButton({ confirmAction, backAction }: PlayButtonP
       {/* Botón principal */}
       <div className="confirm-button-rect"></div>
       <svg
-        className="confirm-button-vector"
         id="Capa_2"
         data-name="Capa 2"
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 157.94 30.55"
-        onMouseEnter={() => playHover()}
+        onPointerEnter={(event) => {
+          if (event.buttons === 1) {
+            setShowDisabled(true);
+            return;
+          }
+          playHover();
+        }}
+        onPointerDown={() => setShowDisabled(true)}
+        onPointerLeave={() => setShowDisabled(false)}
         onClick={handleConfirm}
+        className={`confirm-button-vector${showDisabled ? " is-disabled" : ""}`}
       >
         <defs>
           <linearGradient id="myGradient" gradientTransform="rotate(90)">

@@ -40,9 +40,12 @@ const matchmakingSlice = createSlice({
   initialState,
   reducers: {
     setParty: (state, action: PayloadAction<{ partyId: string, queue: string, partyOwner: PartyMember}>) => {
+      const sameParty = state.partyId === action.payload.partyId;
       state.partyId = action.payload.partyId;
       state.queue = action.payload.queue;
-      state.partyMembers = [action.payload.partyOwner]
+      if (!sameParty || !state.partyMembers?.length) {
+        state.partyMembers = [action.payload.partyOwner];
+      }
     },
     setQueue: (state, action: PayloadAction<Queue>) => {
       state.queue = action.payload;

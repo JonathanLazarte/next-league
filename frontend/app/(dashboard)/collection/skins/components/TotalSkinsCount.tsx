@@ -1,12 +1,13 @@
 import { memo } from "react";
 import { useI18n } from "@/hooks/useI18n";
+import CountUp from "@/components/CountUp/CountUp";
 
 const TotalSkinsCount = memo(function TotalSkinsCount({ count = 0 }: { count: number }) {
   const { t } = useI18n();
   return (
     <div className="total-skins-count">
       <div className="total-skins-info">
-        <div className="amount">{count}</div>
+        <CountUp className="amount" value={count} />
         <div className="description">{t("collection.totalSkins")}</div>
       </div>
 

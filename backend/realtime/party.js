@@ -57,6 +57,15 @@ export function leaveParty(rooms, { userId, socketId }) {
   return { partyId, queue, player: publicMember(member), closed };
 }
 
+export function retargetParty(rooms, { userId, socketId, queue }) {
+  const room = findParty(rooms, { userId, socketId });
+  if (!room) return null;
+  const nextQueue = String(queue ?? "");
+  if (room.queue === nextQueue) return { room, changed: false };
+  room.queue = nextQueue;
+  return { room, changed: true };
+}
+
 export function rebindPartySocket(rooms, userId, socketId) {
   const room = findParty(rooms, { userId, socketId: "" });
   if (!room) return null;

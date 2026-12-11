@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildChatMessage } from "./chat.js";
-import { createParty, joinParty, leaveParty } from "./party.js";
+import { createParty, joinParty, leaveParty, retargetParty } from "./party.js";
 import { removeConnectedUser, socketsForAlias, upsertConnectedUser } from "./presence.js";
 import { cancelQueue, startQueue } from "./queue.js";
 
@@ -51,6 +51,24 @@ test("crear, unirse y salir usan miembros, no un array de sockets", () => {
   assert.equal(left.closed, false);
   assert.equal(rooms.sala.members.length, 1);
   assert.equal(socketsForAlias([ahri, jinx], "Jinx", "sock-ahri")[0].id, "jinx");
+});
+
+test("cambiar de modo conserva la sala y repetir el mismo no la toca", () => {
+  const rooms = {};
+  createParty(rooms, { partyId: "sala", queue: "swiftplay", member: ahri });
+  joinParty(rooms, { roomId: "sala", member: jinx });
+
+  const same = retargetParty(rooms, { userId: "ahri", socketId: "sock-ahri", queue: "swiftplay" });
+  assert.equal(same.changed, false);
+  assert.equal(rooms.sala.queue, "swiftplay");
+  assert.equal(rooms.sala.members.length, 2);
+
+  const next = retargetParty(rooms, { userId: "ahri", socketId: "sock-ahri", queue: "aram" });
+  assert.equal(next.changed, true);
+  assert.equal(next.room.id, "sala");
+  assert.equal(rooms.sala.queue, "aram");
+  assert.equal(rooms.sala.members.length, 2);
+  assert.equal(retargetParty(rooms, { userId: "nadie", socketId: "no", queue: "aram" }), null);
 });
 
 test("si sale el dueño, la sala se cierra", () => {

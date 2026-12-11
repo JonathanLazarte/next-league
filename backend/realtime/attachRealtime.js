@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { buildChatMessage } from "./chat.js";
-import { createParty, joinParty, leaveParty, publicMember, rebindPartySocket } from "./party.js";
+import { createParty, joinParty, leaveParty, publicMember, rebindPartySocket, retargetParty } from "./party.js";
 import {
   findBySocket,
   publicPresence,
@@ -123,6 +123,33 @@ export function attachRealtime(io, { users, findSession }) {
         partyId,
         queue: room.queue,
         partyOwner: publicMember(sender),
+      });
+    });
+
+    socket.on("party:queue", ({ queue } = {}) => {
+      const sender = findBySocket(state.connectedUsers, socket.id);
+      if (!sender) return;
+      const existing = retargetParty(state.rooms, { userId: sender.id, socketId: socket.id, queue });
+      if (!existing) {
+        socket.emit("party:error", { error: "missing", scope: "queue", queue: String(queue ?? "") });
+        return;
+      }
+      socket.data.partyId = existing.room.id;
+      socket.join(existing.room.id);
+      if (!existing.changed) return;
+      const wasSearching = cancelQueue(state.queues, existing.room.id);
+      if (wasSearching) {
+        io.to(existing.room.id).emit("queue:updated", {
+          status: "idle",
+          startedAt: 0,
+          estimatedTime: 0,
+        });
+      }
+      const owner = existing.room.members.find((item) => item.id === existing.room.ownerId) ?? sender;
+      io.to(existing.room.id).emit("party:set", {
+        partyId: existing.room.id,
+        queue: existing.room.queue,
+        partyOwner: publicMember(owner),
       });
     });
 

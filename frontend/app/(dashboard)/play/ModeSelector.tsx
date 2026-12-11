@@ -135,14 +135,16 @@ export default function ModeSelector({ data: gameModes, comeback }: ModeSelector
 	const [ selectedMap, setSelectedMap ] = useState<string>(gameModes[0].id);
 	const [ hoveredMap, setHoveredMap ] = useState('');
   const [ selectedQueueGlobal, setSelectedQueueGlobal ] = useState(gameModes[0].queues[0].name);
-  const { queue, createParty } = useMatchmaking()
+  const { queue, partyId, createParty, changePartyQueue } = useMatchmaking()
 
 
   const handleConfirm = () => {
     if (queue === selectedQueueGlobal) {
-      comeback()
-    };
-    createParty({ queue: selectedQueueGlobal})
+      comeback();
+      return;
+    }
+    if (partyId) changePartyQueue({ queue: selectedQueueGlobal });
+    else createParty({ queue: selectedQueueGlobal });
   };
   const handleBack = () => {
     if (queue) {

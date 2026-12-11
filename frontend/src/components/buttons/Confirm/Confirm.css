@@ -130,6 +130,22 @@
     color: #035579;
 }
 
+/* Al soltar el click, mismo look que Find Match disabled hasta salir del botón. */
+.confirm-button-vector.is-disabled:not(:active),
+.confirm-button-vector.is-disabled:not(:active):hover {
+    --confirm-button-border-start: #5a5955;
+    --confirm-button-border-end: #5a5955;
+    cursor: default;
+}
+.confirm-button-vector.is-disabled:not(:active) .confirm-button-vector-background,
+.confirm-button-vector.is-disabled:not(:active):hover .confirm-button-vector-background {
+    fill: #182028;
+}
+.confirm-button-vector.is-disabled:not(:active) + .confirm-button-text,
+.confirm-button-vector.is-disabled:not(:active):hover + .confirm-button-text {
+    color: #7a7a7a;
+}
+
 /* Texto del botón */
 .confirm-button-text {
     color: #9ec2c2;

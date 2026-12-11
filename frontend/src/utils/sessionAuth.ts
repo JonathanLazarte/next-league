@@ -11,6 +11,18 @@ export function readSessionToken() {
   return localStorage.getItem("token");
 }
 
+export async function readSessionCookie() {
+  if (typeof window === "undefined") return null;
+  try {
+    const response = await fetch("/api/session", { method: "GET", cache: "no-store" });
+    if (!response.ok) return null;
+    const data = await response.json();
+    return typeof data?.token === "string" && data.token ? data.token : null;
+  } catch {
+    return null;
+  }
+}
+
 export function rememberSessionCookie(token: string) {
   if (typeof window === "undefined" || !token) return Promise.resolve();
   return fetch("/api/session", {
