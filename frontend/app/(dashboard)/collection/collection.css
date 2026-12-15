@@ -27,6 +27,21 @@
     overflow: hidden;
 }
 
+.collection-server-wait {
+    flex: 1;
+    align-self: stretch;
+    min-width: 0;
+    min-height: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    padding: 2rem;
+    text-align: center;
+    font-family: Bold;
+    font-size: 1.8rem;
+    color: var(--color-secundary);
+}
+
 .collection-tab {
     position: relative;
     box-sizing: border-box;

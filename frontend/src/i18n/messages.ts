@@ -163,6 +163,7 @@ const en = {
     showUnowned: "Show Unowned",
     noIcons: "No icons in your collection.",
     totalIcons: "TOTAL ICONS OWNED",
+    waitingServer: "Waiting for the server...",
   },
   store: {
     showOwned: "Show Owned",
@@ -468,6 +469,7 @@ const es = {
     showUnowned: "Mostrar no obtenidos",
     noIcons: "No hay iconos en tu colección.",
     totalIcons: "TOTAL DE ÍCONOS OBTENIDOS",
+    waitingServer: "Esperando al servidor...",
   },
   store: {
     showOwned: "Mostrar obtenidos",

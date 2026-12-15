@@ -10,6 +10,8 @@ import { useUserIcons } from "@/hooks/useUserIcons";
 import { useUser } from "@/hooks/useUser";
 import { useI18n } from "@/hooks/useI18n";
 import CountUp from "@/components/CountUp/CountUp";
+import { useAuth } from "@/hooks/useAuth";
+import Loading from "@/components/Loading/Loading";
 
 const RARITY_GEM: Record<number, string> = {
   2: "/collection/rarity-gem-icons/epic.png",
@@ -32,6 +34,7 @@ const ORDER_OPTIONS = [
 
 export default memo(function CollectionIcons() {
   const { t, locale } = useI18n();
+  const { offline } = useAuth();
   const catalog = useProfileIcons(locale, true);
   const { userIcons } = useUserIcons();
   const { id, token, title, profile_title, profile_banner, profile_border, profile_icon, saveIdentity } = useUser();
@@ -134,8 +137,11 @@ export default memo(function CollectionIcons() {
         >
           {t("buttons.save")}
         </button>
-        {catalog.isLoading && <p className="identity-status">{t("common.loading")}</p>}
-        {catalog.isError && <p className="identity-status">{t("profile.loadError")}</p>}
+        {offline && !catalog.data && (
+          <p className="collection-server-wait">{t("collection.waitingServer")}</p>
+        )}
+        {!offline && catalog.isLoading && <Loading />}
+        {!offline && catalog.isError && <p className="identity-status">{t("profile.loadError")}</p>}
         {catalog.data && visibleIcons.length === 0 && (
           <p className="identity-status">{t("collection.noIcons")}</p>
         )}

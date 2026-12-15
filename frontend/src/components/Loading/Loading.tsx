@@ -6,17 +6,19 @@ import "./Loading.css";
 interface LoadingProps {
   message?: string,
   size?: string,
-  fullScreen?: boolean
+  fullScreen?: boolean,
+  slot?: boolean,
 }
 
 const Loading = memo(function Loading({
   message = "",
   size = "medium",
   fullScreen = false,
+  slot = false,
 }: LoadingProps) {
   return (
     <div
-      className={`loading-container ${fullScreen ? "fullscreen" : ""}`}
+      className={`loading-container ${fullScreen ? "fullscreen" : ""} ${slot ? "slot" : ""}`}
       role="status"
       aria-live="polite"
       aria-label={message}

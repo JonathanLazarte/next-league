@@ -10,6 +10,9 @@ import EmptyChampionsState from "./components/EmptyChampionsState";
 import useChampionHoverTooltip from "./hooks/useChampionHoverTooltip";
 import useChampionsFilter from "./hooks/useChampionsFilter";
 import { Champion } from "@/types/champion";
+import { useAuth } from "@/hooks/useAuth";
+import { useI18n } from "@/hooks/useI18n";
+import Loading from "@/components/Loading/Loading";
 
 
 
@@ -41,7 +44,9 @@ export default memo(function Champions() {
     setSelectedChampion(null);
   };
 
-  const { groupedChampions, userChampions, isLoadingChampionsData, loading, championFull, filterState, setters } = useChampionsFilter()
+  const { offline } = useAuth();
+  const { t } = useI18n();
+  const { groupedChampions, userChampions, isLoadingChampionsData, loading, championFull, championsData, filterState, setters } = useChampionsFilter()
 
 
 
@@ -73,9 +78,11 @@ export default memo(function Champions() {
             handleScroll={handleScroll}
             groupedBy={filterState.groupedBy}
           />
-        ) : (
-          <></>
+        ) : null}
+        {offline && !championsData && (
+          <p className="collection-server-wait">{t("collection.waitingServer")}</p>
         )}
+        {!offline && !championsData && isLoadingChampionsData && <Loading />}
         <EmptyChampionsState loading={loading} isLoadingChampionsData={isLoadingChampionsData} championsData={championFull} groupedChampions={groupedChampions} />
       </div>
 

@@ -10,11 +10,12 @@ import { useUserSkins } from '@/hooks/useUserSkins'
 import { useFilterLogic } from './useFilterLogic'
 import type { Skin, SkinFilterCategories } from '@/types/skin'
 import { STORE_SORT_OPTIONS } from "@/utils/constants";
+import Loading from "@/components/Loading/Loading";
 
 import "./skins.css";
 
 export default memo(function Skins() {
-  const { data: skins } = useSkins();
+  const { data: skins, isLoading: loadingSkins } = useSkins();
   const { userSkins = [] } = useUserSkins();
   const { userChampions } = useUserChampions();
   const [subsectionSelected, setSubsectionSelected] = useState("SKINS");
@@ -61,7 +62,11 @@ export default memo(function Skins() {
       <div className="gradient-layer" />
       {/* Grid de skins */}
       {subsectionSelected === "SKINS" ? (
-        <VirtualStoreGrid<Skin> items={filteredItems as Skin[]} StoreCard={SkinCard} ownedItems={userSkins} />
+        loadingSkins && !skins ? (
+          <Loading slot />
+        ) : (
+          <VirtualStoreGrid<Skin> items={filteredItems as Skin[]} StoreCard={SkinCard} ownedItems={userSkins} />
+        )
       ) : (
         <div className="poro-apologizes flex justify-center items-center grow">
           <img src="/global/poro_question.png" alt="Poro question"></img>

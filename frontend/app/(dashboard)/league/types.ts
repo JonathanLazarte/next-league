@@ -2,6 +2,8 @@ export type SubsectionType =
   | 'carousel'
   | 'patch-notes';
 
+export type LeagueBgFrame = 'content' | 'stage';
+
 export interface SkinSlide {
   id: string;
   championName: string;
@@ -31,4 +33,5 @@ export interface SidebarItem {
   thumbnailUrl?: string;
   skinSet?: SkinSet;
   bgImage?: string;
+  bgFrame?: LeagueBgFrame;
 }

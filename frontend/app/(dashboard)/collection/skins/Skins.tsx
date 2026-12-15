@@ -13,8 +13,13 @@ import EmptySkinsState from "./components/EmptySkinsState";
 
 import { useSkinsFilter } from "./hooks/useSkinsFilter";
 import { useSkinHoverTooltip } from "./hooks/useSkinHoverTooltip";
+import { useAuth } from "@/hooks/useAuth";
+import { useI18n } from "@/hooks/useI18n";
+import Loading from "@/components/Loading/Loading";
 
 export default memo(function CollectionSkins() {
+  const { offline } = useAuth();
+  const { t } = useI18n();
   const trigger = useTooltipTrigger();
 
   const {
@@ -63,7 +68,7 @@ export default memo(function CollectionSkins() {
         />
       </div>
 
-      {!loadingSkinsData && !loadingUserSkins && <VirtualSkinsGrid
+      {!loadingSkinsData && !loadingUserSkins && skins && <VirtualSkinsGrid
         groupedSkins={groupedSkins}
         onHoverStart={onHoverStart}
         onHoverEnd={onHoverEnd}
@@ -72,6 +77,11 @@ export default memo(function CollectionSkins() {
         groupedBy={filterState.groupedBy}
         handleScroll={handleScroll}
       />}
+
+      {offline && !skins && (
+        <p className="collection-server-wait">{t("collection.waitingServer")}</p>
+      )}
+      {!offline && (loadingSkinsData || loadingUserSkins) && <Loading />}
 
       <EmptySkinsState
         loading={loadingUserSkins}

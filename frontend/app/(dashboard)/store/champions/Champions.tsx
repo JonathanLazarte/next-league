@@ -11,12 +11,13 @@ import { useUserChampions } from '@/hooks/useUserChampions'
 import useChampions from "@/hooks/useChampions";
 import useFilterLogic from './useFilterLogic'
 import type { ChampionRoles } from '@/types/champion'
+import Loading from "@/components/Loading/Loading";
 
 export default memo(function Champions() {
   const [subsectionSelected, setSubsectionSelected] = useState("CHAMPIONS");
 
   const { userChampions } = useUserChampions();
-  const { championsData } = useChampions();
+  const { championsData, isLoadingChampionsData } = useChampions();
 
   const [categoryChecked, setCategoryChecked] = useState<ChampionRoles>({
     Assassin: false,
@@ -58,11 +59,15 @@ export default memo(function Champions() {
       />
       <div className="gradient-layer" />
       {subsectionSelected === "CHAMPIONS" ? (
-        <VirtualStoreGrid
-          items={filteredItems}
-          StoreCard={ChampionCard}
-          ownedItems={userChampions}
-        />
+        isLoadingChampionsData && !championsData ? (
+          <Loading slot />
+        ) : (
+          <VirtualStoreGrid
+            items={filteredItems}
+            StoreCard={ChampionCard}
+            ownedItems={userChampions}
+          />
+        )
       ) : (
         <div className="poro-apologizes flex justify-center items-center grow">
           <img src="/global/poro_question.png" alt="Poro sad"></img>

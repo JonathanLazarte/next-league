@@ -1,4 +1,6 @@
 .league-container {
+  --league-sidebar-width: 28.5rem;
+  --league-bg-bleed: 2rem;
   position: relative;
   width: 100%;
   height: var(--dashboard-content-height);
@@ -12,12 +14,24 @@
 /* Background Layers */
 .league-bg-container {
   position: fixed;
-  height: 100vh;
-  inset: 0;
   z-index: 0;
+  right: var(--dashboard-sidebar-width);
+  bottom: 0;
   overflow: hidden;
-  background-size: cover;
   background-color: var(--blue-five);
+  background-size: cover;
+  background-position: center 25%;
+  background-repeat: no-repeat;
+}
+
+.league-bg-container[data-frame="content"] {
+  top: calc(var(--dashboard-header-height) - var(--league-bg-bleed));
+  left: calc(var(--league-sidebar-width) - var(--league-bg-bleed));
+}
+
+.league-bg-container[data-frame="stage"] {
+  top: 0;
+  left: 0;
 }
 
 .league-bg-image {
@@ -121,7 +135,7 @@
 
 /* Left Sidebar */
 .league-sidebar {
-  width: 28.5rem;
+  width: var(--league-sidebar-width);
   flex-shrink: 0;
   height: 100%;
   display: flex;

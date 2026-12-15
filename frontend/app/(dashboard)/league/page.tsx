@@ -95,7 +95,11 @@ export default function LeaguePage() {
   return (
     <div className="league-container">
       {/* Background Wallpaper with Crossfade */}
-      <div className="league-bg-container" style={{ backgroundImage: `url(${backgroundUrl})` }}>
+      <div
+        className="league-bg-container"
+        data-frame={activeItem.bgFrame ?? 'content'}
+        style={{ backgroundImage: `url(${backgroundUrl})` }}
+      >
         <div
           key={backgroundUrl}
         />

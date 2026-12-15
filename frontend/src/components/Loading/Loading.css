@@ -19,6 +19,16 @@
     z-index: 9999;
 }
 
+.loading-container.slot {
+    position: relative;
+    inset: auto;
+    flex: 1;
+    align-self: stretch;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+}
+
 .loading-spinner {
     position: relative;
     display: inline-block;

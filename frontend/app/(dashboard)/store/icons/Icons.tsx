@@ -10,6 +10,7 @@ import { useUserIcons } from "@/hooks/useUserIcons";
 import { useI18n } from "@/hooks/useI18n";
 import { STORE_SORT_OPTIONS } from "@/utils/constants";
 import type { SortOptionsValues } from "@/types/ui";
+import Loading from "@/components/Loading/Loading";
 
 // La compra cobra la tabla de backend/models/catalogPrices.js. Esta copia solo pinta la tienda.
 const PRICE_BY_RARITY: Record<number, { rp: number; be: number }> = {
@@ -91,10 +92,8 @@ export default memo(function IconsStore() {
           <img src="/global/poro_question.png" alt="" />
         </div>
       )}
-      {subsectionSelected === "ICONS" && catalog.isLoading && (
-        <p className="identity-status">{t("common.loading")}</p>
-      )}
-      {subsectionSelected === "ICONS" && catalog.isError && (
+      {subsectionSelected === "ICONS" && catalog.isLoading && !catalog.data && <Loading slot />}
+      {subsectionSelected === "ICONS" && catalog.isError && !catalog.data && (
         <p className="identity-status">{t("profile.loadError")}</p>
       )}
       {subsectionSelected === "ICONS" && catalog.data && (
